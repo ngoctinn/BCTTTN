@@ -1,0 +1,56 @@
+\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+
+\section{Giới thiệu về dự án Lexi}
+Dự án \textbf{Lexi} là một nền tảng học tiếng Anh giao tiếp hiện đại, được thiết kế để giải quyết vấn đề thiếu môi trường thực hành cho người học. Điểm đặc biệt của Lexi là việc tích hợp hệ thống Multi-Agent để mô phỏng các tình huống giao tiếp thực tế và đưa ra phản hồi cá nhân hóa một cách tức thì.
+
+\section{Phân tích yêu cầu hệ thống}
+
+\subsection{Yêu cầu chức năng}
+\begin{itemize}
+    \item \textbf{Giao tiếp bằng giọng nói (Voice-to-Voice):} Người dùng có thể trò chuyện trực tiếp với AI thay vì chỉ nhập liệu bằng văn bản.
+    \item \textbf{Phản hồi thông minh:} Hệ thống không chỉ trả lời mà còn phải phân tích lỗi sai trong câu nói của người dùng và gợi ý cách diễn đạt tự nhiên hơn.
+    \item \textbf{Đa dạng ngữ cảnh:} Cung cấp nhiều kịch bản hội thoại khác nhau (Phỏng vấn xin việc, Du lịch, Công sở...).
+    \item \textbf{Quản lý tiến độ:} Theo dõi quá trình học tập và đánh giá sự tiến bộ qua từng buổi học.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{itemize}
+    \item \textbf{Độ trễ thấp (Low Latency):} Đảm bảo phản hồi nhanh chóng để cuộc hội thoại diễn ra tự nhiên.
+    \item \textbf{Khả năng mở rộng (Scalability):} Kiến trúc serverless giúp hệ thống chịu tải tốt khi số lượng người dùng tăng cao.
+    \item \textbf{Tính bảo mật:} Quản lý quyền truy cập và dữ liệu người dùng an toàn trên nền tảng AWS.
+\end{itemize}
+
+\section{Thiết kế Kiến trúc hệ thống}
+Hệ thống Lexi được xây dựng trên nền tảng điện toán đám mây AWS với kiến trúc Serverless hoàn toàn, giúp tối ưu chi phí và công tác vận hành.
+
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.9\textwidth]{figures/lexi_architecture.png}
+    \caption{Kiến trúc tổng thể của hệ thống Lexi trên AWS}
+    \label{fig:lexi_arch}
+\end{figure}
+
+\subsection{Luồng xử lý dữ liệu (Workflow)}
+1. \textbf{Frontend (Next.js):} Nhận tín hiệu âm thanh từ microphone của người dùng.
+2. \textbf{Amazon Transcribe:} Chuyển đổi âm thanh thành văn bản (Speech-to-Text).
+3. \textbf{Multi-Agent Orchestrator (Amazon Bedrock):} Văn bản được gửi đến bộ điều phối Agent để xử lý logic.
+4. \textbf{Amazon Polly:} Chuyển đổi phản hồi văn bản của Agent thành âm thanh (Text-to-Speech) để phát lại cho người dùng.
+
+\section{Giao diện hệ thống (User Interface)}
+Giao diện của Lexi được thiết kế theo phong cách hiện đại (Modern Dark Mode) với trọng tâm là trải nghiệm hội thoại bằng giọng nói. Các thành phần chính bao gồm bảng điều khiển tiến độ, lịch sử hội thoại với từng Agent và khu vực tương tác giọng nói trực quan.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/lexi_ui.png}
+    \caption{Giao diện Dashboard điều khiển và tương tác giọng nói của dự án Lexi}
+    \label{fig:lexi_ui}
+\end{figure}
+
+\section{Thiết kế Multi-Agent trong Lexi}
+Trong Lexi, em thiết kế ba loại Agent chính phối hợp với nhau:
+
+\begin{itemize}
+    \item \textbf{Tutor Agent (Người hướng dẫn):} Tập trung vào việc sửa lỗi ngữ pháp, phát âm và cung cấp từ vựng mới dựa trên trình độ của người học.
+    \item \textbf{Role-play Agent (Người bạn đồng hành):} Đóng vai các nhân vật trong kịch bản (ví dụ: bồi bàn, nhân viên tuyển dụng) để tạo môi trường thực hành.
+    \item \textbf{Analyst Agent (Người phân tích):} Tổng hợp kết quả sau buổi hội thoại, chấm điểm và đề xuất lộ trình học tập tiếp theo.
+\end{itemize}

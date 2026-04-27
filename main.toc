@@ -1,0 +1,78 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {chapter}{DANH MỤC CÁC TỪ VIẾT TẮT}{viii}{chapter*.6}%
+\contentsline {chapter}{\numberline {1}GIỚI THIỆU}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Giới thiệu đơn vị thực tập}{1}{section.1.1}%
+\contentsline {subsection}{\numberline {1.1.1}Về FCJ Workforce và AWS Study Group}{1}{subsection.1.1.1}%
+\contentsline {subsection}{\numberline {1.1.2}Môi trường đào tạo và cộng đồng chuyên môn}{1}{subsection.1.1.2}%
+\contentsline {section}{\numberline {1.2}Vị trí thực tập và Nhiệm vụ được giao}{2}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Nhiệm vụ cá nhân}{2}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Mục tiêu kỳ vọng}{2}{subsection.1.2.2}%
+\contentsline {chapter}{\numberline {2}CƠ SỞ LÝ THUYẾT}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Dịch vụ Nền tảng và Bảo mật}{3}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}AWS Identity and Access Management (IAM)}{3}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}AWS Billing and Cost Management}{3}{subsection.2.1.2}%
+\contentsline {section}{\numberline {2.2}Kiến trúc Serverless (Serverless Computing)}{3}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Khái niệm và Nguyên lý cốt lõi}{3}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Các thành phần then chốt trong hệ sinh thái AWS Serverless}{4}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Bảo mật trong kiến trúc Serverless}{4}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Mô hình hướng sự kiện và các mẫu thiết kế (Event-Driven Patterns)}{5}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}Giám sát và Khả năng quan sát (Observability)}{5}{subsection.2.2.5}%
+\contentsline {subsection}{\numberline {2.2.6}Mô hình kiến trúc tham chiếu (Reference Architecture)}{5}{subsection.2.2.6}%
+\contentsline {section}{\numberline {2.3}Dịch vụ Trí tuệ nhân tạo (AI/ML Services)}{5}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Amazon Bedrock}{5}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Amazon Transcribe và Amazon Translate}{6}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Amazon Polly}{6}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Ngôn ngữ và Kiến trúc Phần mềm}{6}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Ngôn ngữ lập trình Python và Boto3}{6}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Mô hình Clean Architecture}{7}{subsection.2.4.2}%
+\contentsline {section}{\numberline {2.5}Hệ thống Multi-Agent và Tác nhân AI (AI Agents)}{7}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Khái niệm về AI Agents}{7}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Kiến trúc Multi-Agent}{7}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Agents for Amazon Bedrock}{7}{subsection.2.5.3}%
+\contentsline {section}{\numberline {2.6}Hệ thống Frontend và Giao diện người dùng}{8}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Framework Next.js}{8}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Thư viện UI (shadcn/ui và Tailwind CSS)}{8}{subsection.2.6.2}%
+\contentsline {chapter}{\numberline {3}PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}{9}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Giới thiệu về dự án Lexi}{9}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Phân tích yêu cầu hệ thống}{9}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Yêu cầu chức năng}{9}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Yêu cầu phi chức năng}{9}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Thiết kế Kiến trúc hệ thống}{10}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Luồng xử lý dữ liệu (Workflow)}{10}{subsection.3.3.1}%
+\contentsline {section}{\numberline {3.4}Giao diện hệ thống (User Interface)}{10}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Thiết kế Multi-Agent trong Lexi}{10}{section.3.5}%
+\contentsline {chapter}{\numberline {4}KIẾN TRÚC SẠCH (CLEAN ARCHITECTURE)}{12}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Tổng quan về Clean Architecture}{12}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Các lớp trong Clean Architecture}{12}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Lớp Thực thể (Entity Layer)}{12}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Lớp Ứng dụng (Application Layer)}{12}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Lớp Chuyển đổi Giao diện (Interface Adapters)}{13}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Lớp Framework và Drivers}{13}{subsection.4.2.4}%
+\contentsline {section}{\numberline {4.3}Cấu trúc thư mục thực tế}{14}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Luồng điều khiển và Khởi tạo hệ thống}{14}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Composition Root}{14}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Luồng dữ liệu qua các Adapter}{15}{subsection.4.4.2}%
+\contentsline {section}{\numberline {4.5}Lợi ích của Clean Architecture}{15}{section.4.5}%
+\contentsline {chapter}{\numberline {5}TRIỂN KHAI HẠ TẦNG VỚI AWS SAM}{17}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Giới thiệu về AWS Serverless Application Model (SAM)}{17}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Cấu trúc Template SAM trong dự án Lexi}{17}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Khai báo Transform và mô tả}{17}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Phần Globals (Thiết lập chung)}{17}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}Định nghĩa các tài nguyên chính}{18}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}AWS Lambda Functions (Các Agent)}{18}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Amazon DynamoDB (Lưu trữ lịch sử)}{18}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Quy trình triển khai với SAM CLI}{19}{section.5.4}%
+\contentsline {chapter}{\numberline {6}NHẬT KÝ THỰC TẬP CHI TIẾT}{20}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Tuần 1: Khởi động, Quản trị tài khoản và Bảo mật (Governance \& Security)}{20}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Tuần 2: Hạ tầng cốt lõi - Tính toán và Lưu trữ (Compute \& Storage)}{20}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Tuần 3: Serverless Foundations - AWS Lambda và API Gateway}{20}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Tuần 4: Quản trị dữ liệu và Tích hợp hệ thống (Data \& Integration)}{21}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Tuần 5: Infrastructure as Code (IaC) với AWS SAM}{21}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Tuần 6: Nghiên cứu và Phát triển AI Services (R\&D AI/ML)}{22}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Tuần 7: Dự án Lexi - Thiết kế và Hiện thực hóa Multi-Agent}{22}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Tuần 8: Tối ưu hóa, Kiểm thử và Hoàn thiện báo cáo}{22}{section.6.8}%
+\contentsline {chapter}{\numberline {7}KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}{23}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Kết quả đạt được}{23}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Đánh giá bản thân}{23}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Hướng phát triển trong tương lai}{23}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Lời kết}{24}{section.7.4}%

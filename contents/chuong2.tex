@@ -1,0 +1,146 @@
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Dịch vụ Nền tảng và Bảo mật}
+
+\subsection{AWS Identity and Access Management (IAM)}
+AWS IAM là dịch vụ giúp quản lý quyền truy cập vào các tài nguyên AWS một cách an toàn. Trong đợt thực tập, em đã sử dụng IAM để thực thi nguyên tắc "Least Privilege" (Quyền hạn tối thiểu), cấp quyền chính xác cho các Lambda Function để tương tác với S3 hoặc Bedrock.
+\begin{itemize}
+    \item \textbf{Thành phần chính:} Users, Groups, Roles và Policies.
+    \item \textbf{Nguồn tham khảo:} AWS Documentation - IAM User Guide.
+\end{itemize}
+
+\subsection{AWS Billing and Cost Management}
+Đây là công cụ quan trọng để kiểm soát chi phí. Em đã học cách thiết lập \textbf{AWS Budgets} để nhận cảnh báo qua Email khi chi phí vượt ngưỡng, giúp vận hành hệ thống tối ưu về mặt tài chính.
+
+\section{Kiến trúc Serverless (Serverless Computing)}
+
+\subsection{Khái niệm và Nguyên lý cốt lõi}
+Serverless là một mô hình điện toán đám mây cho phép nhà phát triển xây dựng và vận hành ứng dụng mà không cần quan tâm đến việc quản trị hạ tầng máy chủ. Theo định nghĩa chính thức từ AWS, kiến trúc Serverless dựa trên 4 nguyên lý chính:
+\begin{itemize}
+    \item \textbf{Không quản trị máy chủ (No Infrastructure Management):} Toàn bộ việc cài đặt, cấu hình, vá lỗi và bảo trì hệ điều hành đều do nhà cung cấp đám mây thực hiện.
+    \item \textbf{Tự động mở rộng (Automatic Scaling):} Hệ thống tự động điều chỉnh tài nguyên dựa trên lưu lượng truy vấn thực tế, từ vài yêu cầu đến hàng triệu yêu cầu mỗi giây mà không cần can thiệp thủ công.
+    \item \textbf{Thanh toán theo giá trị (Pay-for-value):} Chỉ chi trả cho tài nguyên thực sự được sử dụng trong quá trình thực thi mã nguồn. Không phát sinh chi phí khi hệ thống ở trạng thái chờ (Idle).
+    \item \textbf{Sẵn sàng cao (High Availability):} Các dịch vụ Serverless được thiết kế với khả năng chịu lỗi và sẵn sàng cao mặc định trên nhiều vùng khả dụng (Availability Zones).
+\end{itemize}
+
+\subsection{Các thành phần then chốt trong hệ sinh thái AWS Serverless}
+Hệ thống Lexi tận dụng các dịch vụ Serverless mạnh mẽ để đảm bảo hiệu năng và tính linh hoạt:
+\begin{itemize}
+    \item \textbf{AWS Lambda (Tính toán):} Dịch vụ chạy mã nguồn theo sự kiện, tự động quản lý tài nguyên tính toán. Lambda là "trái tim" của các AI Agents trong dự án.
+    \item \textbf{Amazon API Gateway (Giao tiếp):} Quản trị các API RESTful, đóng vai trò là điểm tiếp nhận duy nhất cho các yêu cầu từ Frontend Next.js.
+    \item \textbf{Amazon DynamoDB (Lưu trữ dữ liệu):} Cơ sở dữ liệu NoSQL với độ trễ tính bằng mili giây, cung cấp khả năng lưu trữ lịch sử hội thoại vô hạn.
+    \item \textbf{Amazon S3 (Lưu trữ đối tượng):} Dùng để lưu trữ các tệp âm thanh được tạo ra từ Amazon Polly và các bản ghi từ Amazon Transcribe.
+    \item \textbf{AWS Step Functions (Điều phối):} Cho phép xây dựng các luồng công việc (workflows) phức tạp giữa các Lambda Function, cực kỳ hữu ích cho việc điều phối Multi-Agent.
+\end{itemize}
+
+\subsection{Bảo mật trong kiến trúc Serverless}
+Bảo mật là yếu tố tiên quyết khi triển khai các dịch vụ trên đám mây. Đối với Serverless, em đã áp dụng mô hình "Trách nhiệm chung" (Shared Responsibility Model) với các chiến lược cụ thể:
+\begin{itemize}
+    \item \textbf{Nguyên tắc quyền hạn tối thiểu (Least Privilege):} Sử dụng IAM Roles để cấp quyền truy cập chính xác đến từng tài nguyên. Ví dụ: Lambda của Tutor Agent chỉ có quyền \texttt{InvokeModel} trên Amazon Bedrock và \texttt{PutItem} vào đúng bảng DynamoDB quy định.
+    \item \textbf{Quản trị bí mật (Secrets Management):} Không bao giờ lưu trữ cứng các API Key hay cấu hình nhạy cảm trong mã nguồn. Thay vào đó, em sử dụng \textbf{AWS Systems Manager Parameter Store} để quản lý các biến môi trường một cách an toàn.
+    \item \textbf{Bảo mật lớp mạng:} Mặc dù là Serverless, các dịch vụ vẫn được cấu hình để chỉ giao tiếp qua các HTTPS Endpoints và sử dụng cơ chế xác thực mạnh mẽ thông qua API Gateway.
+\end{itemize}
+
+\subsection{Mô hình hướng sự kiện và các mẫu thiết kế (Event-Driven Patterns)}
+Kiến trúc của Lexi không chỉ đơn thuần là gọi hàm, mà là một hệ thống hướng sự kiện (Event-Driven Architecture - EDA) giúp tăng tính linh hoạt:
+\begin{itemize}
+    \item \textbf{Xử lý bất đồng bộ (Asynchronous Processing):} Sử dụng hàng đợi để tách biệt việc nhận yêu cầu từ người dùng và việc xử lý AI phức tạp. Điều này giúp giảm độ trễ phản hồi (latency) và tránh việc API Gateway bị timeout.
+    \item \textbf{Tính nhất quán (Idempotency):} Đảm bảo rằng việc thực thi một Lambda Function nhiều lần với cùng một sự kiện sẽ không gây ra sai lệch dữ liệu (ví dụ: không tạo ra 2 bản ghi lịch sử trùng lặp).
+    \item \textbf{Điều phối (Orchestration):} Sử dụng logic điều hướng trong mã nguồn để luân chuyển dữ liệu giữa các Agent, đảm bảo luồng hội thoại luôn logic và liền mạch.
+\end{itemize}
+
+\subsection{Giám sát và Khả năng quan sát (Observability)}
+Để đảm bảo hệ thống vận hành ổn định, em đã tích hợp các công cụ giám sát:
+\begin{itemize}
+    \item \textbf{Amazon CloudWatch Logs:} Theo dõi chi tiết quá trình thực thi của Lambda, bắt các lỗi runtime và ghi lại các dấu vết xử lý (traces) của AI Agents.
+    \item \textbf{CloudWatch Metrics:} Giám sát các chỉ số quan trọng như số lượng yêu cầu (Request count), tỷ lệ lỗi (Error rate) và thời gian thực thi (Duration) để kịp thời tối ưu hóa tài nguyên.
+\end{itemize}
+
+\subsection{Mô hình kiến trúc tham chiếu (Reference Architecture)}
+Mô hình Serverless điển hình cho một ứng dụng hiện đại như Lexi thường tuân theo luồng xử lý: \\ \texttt{Client} $\rightarrow$ \texttt{API} \texttt{Gateway} $\rightarrow$ \texttt{Lambda} $\rightarrow$ \texttt{DynamoDB} hoặc \texttt{Amazon} \texttt{S3}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw, rectangle, rounded corners, fill=blue!10, text width=2.5cm, align=center, font=\small\bfseries, minimum height=1cm},
+        arrow/.style={-stealth, thick}
+    ]
+        % Nodes
+        \node (user) [box, fill=orange!20] {User / Client};
+        \node (apigw) [box, right=1.2cm of user] {Amazon API Gateway};
+        \node (lambda) [box, right=1.2cm of apigw] {AWS Lambda (Logic)};
+        \node (db) [box, above right=0.5cm and 1.2cm of lambda, fill=green!10] {Amazon DynamoDB};
+        \node (s3) [box, below right=0.5cm and 1.2cm of lambda, fill=yellow!10] {Amazon S3};
+
+        % Arrows
+        \draw [arrow] (user) -- (apigw);
+        \draw [arrow] (apigw) -- (lambda);
+        \draw [arrow] (lambda) -- (db);
+        \draw [arrow] (lambda) -- (s3);
+    \end{tikzpicture}
+    \caption{Sơ đồ luồng dữ liệu trong kiến trúc Serverless tiêu chuẩn (Tham chiếu AWS)}
+    \label{fig:serverless_arch}
+\end{figure}
+
+\section{Dịch vụ Trí tuệ nhân tạo (AI/ML Services)}
+
+\subsection{Amazon Bedrock}
+Đây là dịch vụ trọng tâm trong đợt thực tập của em. Amazon Bedrock cung cấp khả năng truy cập vào các mô hình nền tảng (Foundation Models) hàng đầu từ Amazon, Anthropic, Cohere... thông qua một API duy nhất. 
+\begin{itemize}
+    \item \textbf{Ứng dụng:} Em đã sử dụng Bedrock để thực hiện các tác vụ như tóm tắt văn bản và tạo nội dung thông minh.
+    \item \textbf{Nguồn:} AWS - Amazon Bedrock User Guide.
+\end{itemize}
+
+\subsection{Amazon Transcribe và Amazon Translate}
+\begin{itemize}
+    \item \textbf{Amazon Transcribe:} Sử dụng công nghệ nhận dạng giọng nói tự động (ASR) để chuyển đổi âm thanh thành văn bản nhanh chóng.
+    \item \textbf{Amazon Translate:} Dịch thuật văn bản dựa trên mạng nơ-ron, hỗ trợ đa ngôn ngữ với độ chính xác cao.
+\end{itemize}
+
+\subsection{Amazon Polly}
+Dịch vụ chuyển đổi văn bản thành giọng nói (Text-to-Speech) với âm thanh tự nhiên như người thật. Em đã tích hợp Polly để tạo ra các phản hồi bằng giọng nói cho ứng dụng.
+
+\section{Ngôn ngữ và Kiến trúc Phần mềm}
+
+\subsection{Ngôn ngữ lập trình Python và Boto3}
+Python là ngôn ngữ chính được em sử dụng nhờ sự linh hoạt và thư viện hỗ trợ mạnh mẽ. Thư viện \textbf{Boto3} (AWS SDK cho Python) là cầu nối quan trọng giúp mã nguồn tương tác với các API của AWS một cách mượt mà.
+
+\subsection{Mô hình Clean Architecture}
+Bên cạnh công nghệ, em còn áp dụng kiến trúc sạch (Clean Architecture) để tổ chức mã nguồn.
+\begin{itemize}
+    \item \textbf{Mục tiêu:} Tách biệt logic nghiệp vụ (Business Logic) khỏi các chi tiết hạ tầng (AWS Services), giúp hệ thống dễ bảo trì và mở rộng trong tương lai.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.6\textwidth]{figures/clean_arch.png}
+    \caption{Sơ đồ các lớp trong kiến trúc Clean Architecture}
+    \label{fig:clean_arch}
+\end{figure}
+
+\section{Hệ thống Multi-Agent và Tác nhân AI (AI Agents)}
+
+\subsection{Khái niệm về AI Agents}
+Khác với các mô hình ngôn ngữ lớn (LLM) thông thường chỉ phản hồi dựa trên dữ liệu đầu vào, AI Agents là các thực thể có khả năng suy luận (Reasoning), lập kế hoạch (Planning) và sử dụng công cụ (Tools) để thực hiện các nhiệm vụ phức tạp. Trong dự án Lexi, các Agent không chỉ trò chuyện mà còn đóng vai trò là giáo viên, người điều phối hoặc chuyên gia ngôn ngữ.
+
+\subsection{Kiến trúc Multi-Agent}
+Hệ thống Multi-Agent (MAS) là một mạng lưới các Agent tương tác với nhau để giải quyết vấn đề mà một Agent đơn lẻ khó có thể hoàn thành hiệu quả.
+\begin{itemize}
+    \item \textbf{Phân vai chuyên biệt (Specialized Roles):} Mỗi Agent được giao một vai trò cụ thể (ví dụ: Agent kiểm tra ngữ pháp, Agent dẫn dắt hội thoại).
+    \item \textbf{Sự cộng tác (Collaboration):} Các Agent có thể trao đổi thông tin và kết quả để đưa ra phản hồi tối ưu nhất cho người học.
+\end{itemize}
+
+\subsection{Agents for Amazon Bedrock}
+Đây là tính năng của Amazon Bedrock giúp xây dựng và triển khai các tác nhân AI một cách nhanh chóng. Em đã tìm hiểu cách tích hợp các Knowledge Bases để cung cấp dữ liệu chuyên sâu cho Agent và sử dụng Action Groups để Agent có thể thực thi các API bên ngoài.
+
+\section{Hệ thống Frontend và Giao diện người dùng}
+
+\subsection{Framework Next.js}
+Next.js là framework React mạnh mẽ nhất hiện nay, hỗ trợ Render phía Server (SSR) và App Router. Việc sử dụng Next.js giúp ứng dụng Lexi đạt hiệu suất cao, tối ưu SEO và mang lại trải nghiệm mượt mà cho người dùng.
+
+\subsection{Thư viện UI (shadcn/ui và Tailwind CSS)}
+Để xây dựng giao diện chuyên nghiệp và nhất quán, em đã sử dụng:
+\begin{itemize}
+    \item \textbf{Tailwind CSS:} Framework CSS theo hướng tiện ích (Utility-first) giúp tùy chỉnh giao diện nhanh chóng.
+    \item \textbf{shadcn/ui:} Tập hợp các thành phần giao diện (Components) có thể tái sử dụng, được xây dựng trên nền tảng Radix UI và Tailwind CSS, giúp đảm bảo tính thẩm mỹ và khả năng truy cập (Accessibility).
+\end{itemize}

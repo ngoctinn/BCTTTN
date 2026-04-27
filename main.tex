@@ -1,0 +1,138 @@
+\RequirePackage{fix-cm}
+\documentclass[a4paper]{report}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[fontsize=13pt]{scrextend} % Ép font size về 13pt chuẩn
+\usepackage{babel}
+\babelprovide[import, main]{vietnamese}
+\usepackage[left=3.5cm, right=2.0cm, top=2.0cm, bottom=2.0cm]{geometry} 
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst} 
+\setlength{\parindent}{1.27cm}
+\usepackage{graphicx}
+\usepackage{hyperref} 
+\usepackage{bookmark}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz} 
+\usepackage{microtype}
+\setlength{\emergencystretch}{5em}
+\usetikzlibrary{calc, positioning}
+
+\makeatletter
+% Chỉnh tiêu đề Chương (H1)
+\def\@makechapterhead#1{%
+  \vspace*{20\p@}%
+  {\parindent \z@ \centering \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+        \large\bfseries \MakeUppercase{\@chapapp}\space \thechapter
+        \par\nobreak
+        \vskip 10\p@
+    \fi
+    \interlinepenalty\@M
+    \Large \bfseries \MakeUppercase{#1}\par\nobreak
+    \vskip 40\p@
+  }}
+
+% Chỉnh tiêu đề Mục cấp 1 (\section) về 13pt đậm
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+                                   {-3.5ex \@plus -1ex \@minus -.2ex}%
+                                   {2.3ex \@plus.2ex}%
+                                   {\normalfont\fontsize{13pt}{15.6pt}\bfseries}}
+
+% Chỉnh tiêu đề Mục cấp 2 (\subsection) về 13pt đậm
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                     {1.5ex \@plus .2ex}%
+                                     {\normalfont\fontsize{13pt}{15.6pt}\bfseries}}
+
+% Chỉnh tiêu đề Mục cấp 3 (\subsubsection) về 13pt đậm
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                     {1.5ex \@plus .2ex}%
+                                     {\normalfont\fontsize{13pt}{15.6pt}\bfseries}}
+\makeatother
+
+\begin{document}
+
+% --- TRANG BÌA ---
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw [line width=2pt] ($(current page.north west) + (3cm,-2cm)$) rectangle ($(current page.south east) + (-1.5cm,2cm)$);
+        \draw [line width=0.5pt] ($(current page.north west) + (3.1cm,-2.1cm)$) rectangle ($(current page.south east) + (-1.6cm,2.1cm)$);
+    \end{tikzpicture}
+    
+    \begin{center}
+        \textbf{ỦY BAN NHÂN DÂN TP HỒ CHÍ MINH}\\
+        \textbf{TRƯỜNG ĐẠI HỌC SÀI GÒN}\\
+        \textbf{KHOA CÔNG NGHỆ THÔNG TIN}\\
+        ---------- \textbullet{} \textbullet{} \textbullet{} ----------
+        
+        \vspace{1.5cm}
+        \includegraphics[width=0.4\textwidth]{Logo-DH-Sai-Gon-SGU.png} 
+        
+        \vspace{1cm}
+        {\Large \textbf{BÁO CÁO}}
+        
+        \vspace{0.5cm}
+        {\huge \textbf{THỰC TẬP TỐT NGHIỆP}}
+        
+        \vspace{1.5cm}
+        \begin{center}
+            \fontsize{12pt}{14.4pt}\selectfont
+            \begin{tabular}{ll}
+                \textbf{Họ và tên sinh viên:} & Nguyễn Ngọc Tín \\
+                \textbf{Mã số sinh viên:} & 3121410041 \\
+                \textbf{Lớp:} & DCT1219 \\
+                \vspace{0.5cm} \\
+                \textbf{Công ty thực tập:} & FCJ Workforce Program \\
+                \textbf{Chuyên gia hướng dẫn:} & Nguyễn Gia Hưng \\
+                \textbf{Giảng viên hướng dẫn:} & ThS. Nguyễn Thanh Phước \\
+            \end{tabular}
+        \end{center}
+        
+        \vfill
+        \textbf{TP. Hồ Chí Minh, tháng 04 năm 2026}
+    \end{center}
+\end{titlepage}
+
+% --- CÁC TRANG PHỤ TRỢ ---
+\pagenumbering{roman}
+\chapter*{Lời cảm ơn}
+Em xin gửi lời cảm ơn chân thành đến Ban Giám hiệu và các thầy cô Khoa Công nghệ thông tin - Trường Đại học Sài Gòn đã tận tình truyền đạt kiến thức và tạo điều kiện thuận lợi cho em trong suốt quá trình học tập.
+
+Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc đến ThS. Nguyễn Thanh Phước, người đã trực tiếp hướng dẫn, tận tâm chỉ bảo và đưa ra những định hướng quý báu giúp em hoàn thành tốt báo cáo thực tập này.
+
+Em cũng xin gửi lời cảm ơn chân thành tới Ban quản trị cộng đồng AWS Study Group Vietnam và chương trình FCJ Workforce (First Cloud Journey), đặc biệt là chuyên gia Nguyễn Gia Hưng. Sự dẫn dắt nhiệt tình cùng môi trường thực hành thực tế tại FCJ đã giúp em không chỉ nắm vững kiến thức về điện toán đám mây mà còn tích lũy được những kinh nghiệm làm việc chuyên nghiệp vô cùng giá trị.
+
+Cuối cùng, em xin cảm ơn gia đình và bạn bè đã luôn đồng hành, ủng hộ và khích lệ tinh thần để em có thể hoàn thành tốt kỳ thực tập tốt nghiệp này.
+\chapter*{Lời cam đoan}
+Em xin cam đoan đây là công trình nghiên cứu của riêng em...
+
+\tableofcontents
+\listoffigures
+\listoftables
+\include{contents/viettat}
+\newpage
+\pagenumbering{arabic}
+
+% --- NỘI DUNG CHÍNH ---
+\clearpage
+\pagenumbering{arabic}
+
+\include{contents/chuong1}
+\include{contents/chuong2}
+\include{contents/chuong3}
+\include{contents/chuong4}
+\include{contents/chuong5}
+\include{contents/nhatky}
+\include{contents/ketluan}
+
+% --- TÀI LIỆU THAM KHẢO ---
+\sloppy
+\begin{thebibliography}{99}
+    \bibitem{aws_docs} Amazon Web Services, \textit{AWS Documentation}, \url{https://docs.aws.amazon.com/}.
+\end{thebibliography}
+
+\end{document}
