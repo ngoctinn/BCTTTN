@@ -9,32 +9,37 @@ chapter: false
 
 ### Thông tin sinh viên:
 
-&emsp; **Họ và tên:** Nguyễn Nhật Kim Ngân
+&emsp; **Họ và tên:** Nguyễn Ngọc Tín
 
-&emsp; **Số điện thoại:** +84 333 982 942
+&emsp; **Số điện thoại:** 0397662903
 
-&emsp; **Email:** ngannnkse182088@fpt.edu.vn
+&emsp; **Email:** ngoctin.work@gmail.com
 
-&emsp; **Trường:** Đại học FPT Hồ Chí Minh
+&emsp; **Trường:** Trường Đại Học Sài Gòn
 
-&emsp; **Ngành:** Kỹ Thuật Phần Mềm
+&emsp; **Ngành:** Công Nghệ Thông Tin
 
-&emsp; **Lớp:** OJT202
+&emsp; **Lớp:** DCT1219
 
-&emsp; **Công ty thực tập:** Công ty TNHH Amazon Web Services Vietnam
+&emsp; **Công ty thực tập:** Công ty TNHH Amazon Web Services Viet Nam
 
-&emsp; **Vị trí thực tập:** FCJ Cloud Intern
+&emsp; **Vị trí thực tập:** Workforce Bootcamp - First Cloud AI Journey
 
-&emsp; **Thời gian thực tập:** Từ ngày 08/09/2025 đến ngày 28/12/2025
+&emsp; **Thời gian thực tập:** Từ ngày 09/03/2026 đến ngày 02/05/2026
 
-![Ảnh đại diện](/images/avatar.jpg)
+&emsp; **Người hướng dẫn:** Nguyễn Gia Hưng
+
+&emsp; **Email người hướng dẫn:** [hunggia@amazon.com](mailto:hunggia@amazon.com)
+
+&emsp; **Chức vụ người hướng dẫn:** Head of Solution Architect
+
+
 
 ### Nội dung báo cáo
 
 1.  [Worklog](1-Worklog/)
 2.  [Proposal](2-Proposal/)
-3.  [Các bài blogs đã dịch](3-BlogsTranslated/)
-4.  [Các events đã tham gia](4-EventParticipated/)
-5.  [Workshop](5-Workshop/)
-6.  [Tự đánh giá](6-Self-evaluation/)
-7.  [Chia sẻ, đóng góp ý kiến](7-Feedback/)
+3.  [Các events đã tham gia](4-EventParticipated/)
+4.  [Workshop](5-Workshop/)
+5.  [Tự đánh giá](6-Self-evaluation/)
+6.  [Chia sẻ, đóng góp ý kiến](7-Feedback/)

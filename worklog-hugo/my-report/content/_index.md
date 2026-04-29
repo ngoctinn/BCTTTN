@@ -9,32 +9,37 @@ chapter: false
 
 ### Student Information:
 
-&emsp; **Full Name:** Nguyen Nhat Kim Ngan
+&emsp; **Full Name:** Nguyen Ngoc Tin
 
-&emsp; **Phone Number:** +84 333 982 942
+&emsp; **Phone Number:** 0397662903
 
-&emsp; **Email:** ngannnkse182088@fpt.edu.vn
+&emsp; **Email:** ngoctin.work@gmail.com
 
-&emsp; **University:** Ho Chi Minh FPT University
+&emsp; **University:** Sai Gon University
 
-&emsp; **Major:** Software Engineering
+&emsp; **Major:** Information Technology
 
-&emsp; **Class:** OJT202
+&emsp; **Class:** DCT1219
 
 &emsp; **Internship Company:** Amazon Web Services Vietnam Co., Ltd.
 
-&emsp; **Internship Position:** FCJ Cloud Intern
+&emsp; **Internship Position:** Workforce Bootcamp - First Cloud AI Journey
 
-&emsp; **Internship Duration:** From 12/08/2025 to 12/11/2025
+&emsp; **Internship Duration:** From 09/03/2026 to 02/05/2026
 
-![Profile picture](/images/avatar.jpg)
+&emsp; **Supervisor:** Nguyen Gia Hung
+
+&emsp; **Supervisor Email:** [hunggia@amazon.com](mailto:hunggia@amazon.com)
+
+&emsp; **Supervisor Title:** Head of Solution Architecture
+
+
 
 ### Report Content
 
 1.  [Worklog](1-Worklog/)
 2.  [Proposal](2-Proposal/)
-3.  [Translated Blogs](3-BlogsTranslated/)
-4.  [Events Participated](4-EventParticipated/)
-5.  [Workshop](5-Workshop/)
-6.  [Self-evaluation](6-Self-evaluation/)
-7.  [Sharing and Feedback](7-Feedback/)
+3.  [Events Participated](4-EventParticipated/)
+4.  [Workshop](5-Workshop/)
+5.  [Self-evaluation](6-Self-evaluation/)
+6.  [Sharing and Feedback](7-Feedback/)
