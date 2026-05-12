@@ -1,10 +1,10 @@
-.PHONY: build build-ngoc-tin build-tuyet-thu clean help
+.PHONY: build build-ngoc-tin build-tuyetthu clean help
 
 # Biên dịch LaTeX
 build:
 	@echo "🔨 Biên dịch 2 bản báo cáo..."
 	$(MAKE) build-ngoc-tin
-	$(MAKE) build-tuyet-thu
+	$(MAKE) build-tuyetthu
 	@echo "✅ Hoàn thành! File PDF: ngoc_tin.pdf, tuyet_thu.pdf"
 
 build-ngoc-tin:
@@ -13,12 +13,11 @@ build-ngoc-tin:
 	xelatex -jobname=ngoc_tin -interaction=nonstopmode main.tex > /dev/null 2>&1 || true
 	xelatex -jobname=ngoc_tin -interaction=nonstopmode main.tex > /dev/null 2>&1 || true
 
-build-tuyet-thu:
+build-tuyetthu:
 	@echo "🔨 Biên dịch báo cáo Tuyết Thư..."
-	xelatex -jobname=tuyet_thu -interaction=nonstopmode main_tuyetthu.tex > /dev/null 2>&1 || true
-	xelatex -jobname=tuyet_thu -interaction=nonstopmode main_tuyetthu.tex > /dev/null 2>&1 || true
-	xelatex -jobname=tuyet_thu -interaction=nonstopmode main_tuyetthu.tex > /dev/null 2>&1 || true
-	@if [ -f main_tuyetthu.pdf ]; then mv -f main_tuyetthu.pdf tuyet_thu.pdf; fi
+	xelatex -jobname=tuyet_thu -interaction=nonstopmode tuyet_thu.tex > /dev/null 2>&1 || true
+	xelatex -jobname=tuyet_thu -interaction=nonstopmode tuyet_thu.tex > /dev/null 2>&1 || true
+	xelatex -jobname=tuyet_thu -interaction=nonstopmode tuyet_thu.tex > /dev/null 2>&1 || true
 
 # Biên dịch với output chi tiết
 build-verbose:
@@ -26,10 +25,9 @@ build-verbose:
 	xelatex -jobname=ngoc_tin -interaction=nonstopmode main.tex
 	xelatex -jobname=ngoc_tin -interaction=nonstopmode main.tex
 	xelatex -jobname=ngoc_tin -interaction=nonstopmode main.tex
-	xelatex -jobname=tuyet_thu -interaction=nonstopmode main_tuyetthu.tex
-	xelatex -jobname=tuyet_thu -interaction=nonstopmode main_tuyetthu.tex
-	xelatex -jobname=tuyet_thu -interaction=nonstopmode main_tuyetthu.tex
-	@if [ -f main_tuyetthu.pdf ]; then mv -f main_tuyetthu.pdf tuyet_thu.pdf; fi
+	xelatex -jobname=tuyet_thu -interaction=nonstopmode tuyet_thu.tex
+	xelatex -jobname=tuyet_thu -interaction=nonstopmode tuyet_thu.tex
+	xelatex -jobname=tuyet_thu -interaction=nonstopmode tuyet_thu.tex
 	@echo "✅ Hoàn thành! File PDF: ngoc_tin.pdf, tuyet_thu.pdf"
 
 # Xóa file tạm thời
@@ -37,13 +35,12 @@ clean:
 	@echo "🧹 Xóa file tạm thời..."
 	rm -f *.aux *.log *.lof *.lot *.toc *.out *.fls *.fdb_latexmk *.synctex.gz
 	rm -f contents/*.aux contents_tuyetthu/*.aux
-	rm -f ngoc_tin.* tuyet_thu.* main_tuyetthu.*
 	@echo "✅ Xóa xong!"
 
 # Xóa tất cả (bao gồm PDF)
 clean-all: clean
 	@echo "🗑️  Xóa file PDF..."
-	rm -f main.pdf ngoc_tin.pdf tuyet_thu.pdf
+	rm -f main.pdf main_tuyetthu.pdf ngoc_tin.pdf tuyet_thu.pdf
 	@echo "✅ Xóa xong!"
 
 # Hiển thị hướng dẫn
