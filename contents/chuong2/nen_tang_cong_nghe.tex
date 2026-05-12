@@ -1,101 +1,66 @@
-\section{Nền tảng công nghệ}
+\section{Công nghệ em học được}
 
 \subsection{AWS Lambda}
 
-AWS Lambda là dịch vụ serverless compute cho phép chạy mã nguồn mà không cần quản lý máy chủ. Trong dự án Lexi, Lambda đóng vai trò là lớp xử lý logic nghiệp vụ. Mỗi API endpoint tương ứng với một Lambda function riêng biệt; ví dụ, khi người dùng tạo flashcard mới, function sẽ kiểm tra dữ liệu đầu vào, tạo ID, lưu thông tin vào cơ sở dữ liệu và trả về phản hồi.
+Lambda là dịch vụ đầu tiên em học trong chương trình. Điểm hay của Lambda là không cần quản lý server, chỉ cần viết code và upload lên.
 
-\noindent Lý do lựa chọn Lambda:
+Mỗi API endpoint trong Lexi có một Lambda function riêng, ví dụ: `createFlashcard`, `reviewFlashcard`, `chatWithAI`. Lambda tự động scale khi có nhiều request.
 
-\begin{itemize}
-    \item Không cần quản lý máy chủ, AWS đảm nhận phần lớn công việc vận hành hạ tầng
-    \item Tự động mở rộng theo lưu lượng, phù hợp với mô hình truy cập không đồng đều
-    \item Mô hình pay-per-use, hỗ trợ kiểm soát chi phí trong giai đoạn đầu
-    \item Tích hợp sẵn với các dịch vụ AWS khác
-\end{itemize}
+Ban đầu em hơi bối rối với cách Lambda hoạt động, như cold start và execution context, nhưng sau khi làm vài function thì đã quen hơn.
 
 \subsection{Amazon DynamoDB}
 
-Amazon DynamoDB là dịch vụ NoSQL database được quản lý hoàn toàn, cung cấp hiệu suất cao ở nhiều quy mô triển khai. Trong dự án Lexi, single-table design pattern được áp dụng để lưu trữ các entity trong một bảng duy nhất, hướng đến việc tối ưu hiệu năng truy vấn, chi phí và khả năng mở rộng của hệ thống.
+DynamoDB là NoSQL database, khác hoàn toàn với MySQL mà em học ở trường. Thay vì có nhiều bảng với foreign key, em phải thiết kế single-table design -- tất cả entity được lưu trong một bảng.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{assets/dynamodb_schema_foundation.png}
-    \caption{Nền tảng mô hình hóa dữ liệu trong DynamoDB}
-    \label{fig:dynamodb-foundation}
-\end{figure}
+Điều khó nhất là phải xác định access patterns trước khi thiết kế schema. Em phải nghĩ: "Mình sẽ query dữ liệu thế nào?" rồi mới thiết kế Partition Key và Sort Key.
 
-\noindent Lý do lựa chọn DynamoDB:
+\noindent Ví dụ: để lấy flashcard của một user, em dùng:
 
 \begin{itemize}
-    \item Hiệu suất cao với độ trễ thấp
-    \item Tự động mở rộng với on-demand capacity mode
-    \item Phù hợp với các access pattern của Lexi
-    \item Tích hợp tốt với Lambda và kiến trúc Serverless
+    \item PK = USER\#<userId>
+    \item SK begins\_with CARD\#
 \end{itemize}
-
-\subsection{Amazon API Gateway}
-
-Amazon API Gateway là dịch vụ được quản lý hoàn toàn, cho phép tạo và quản lý API. Trong Lexi, API Gateway được sử dụng để cung cấp RESTful API cho các thao tác như xác thực, quản lý flashcard và dịch từ vựng. Đối với tính năng Speaking Practice, WebSocket API được sử dụng để duy trì kết nối cho hội thoại theo thời gian thực.
 
 \subsection{Amazon Bedrock}
 
-Amazon Bedrock là dịch vụ cung cấp quyền truy cập vào các foundation model từ nhiều nhà cung cấp AI. Trong dự án Lexi, Claude 3 Haiku của Anthropic được sử dụng cho AI Tutor do có khả năng cân bằng giữa hiệu năng và chi phí, phù hợp với nhu cầu phản hồi hội thoại nhanh.
+Bedrock là dịch vụ AI mà em thấy thú vị nhất. Chỉ cần gọi API là có thể dùng Claude 3 Haiku mà không cần train model gì cả.
 
-Luồng xử lý điển hình gồm các bước: người dùng gửi câu hỏi, Lambda function nhận request, xây dựng prompt với ngữ cảnh phù hợp, gọi Bedrock API và truyền phản hồi về giao diện. Cơ chế streaming giúp cải thiện cảm giác tương tác trong quá trình sử dụng.
-
-\noindent Lý do lựa chọn Bedrock:
+\noindent Em học được cách viết prompt hiệu quả:
 
 \begin{itemize}
-    \item Tích hợp sẵn với hệ sinh thái AWS
-    \item Hỗ trợ bảo mật dữ liệu trong hệ sinh thái AWS
-    \item Linh hoạt trong việc chuyển đổi giữa các model
-    \item Phù hợp về chi phí khi sử dụng Claude 3 Haiku trong phạm vi dự án
+    \item System instructions: định nghĩa vai trò của AI
+    \item User context: trình độ, mục tiêu học của người dùng
+    \item Conversation history: để AI nhớ ngữ cảnh
 \end{itemize}
+
+Streaming response cũng là một điều mới. Thay vì đợi AI trả lời xong mới hiển thị, em stream từng chunk về frontend.
 
 \subsection{Amazon Cognito}
 
-Amazon Cognito cung cấp các chức năng authentication, authorization và user management. Trong dự án, Cognito User Pools được sử dụng để quản lý xác thực người dùng, bao gồm các luồng sign up, sign in, forgot password và email verification. Sau khi xác thực thành công, Cognito cung cấp JWT tokens để giao diện sử dụng cho các API request tiếp theo.
+Cognito giúp em không phải tự viết authentication. Chỉ cần cấu hình User Pool, Cognito lo hết: đăng ký, đăng nhập, quên mật khẩu và email verification.
 
-\subsection{Công nghệ Frontend}
+JWT token từ Cognito được dùng để xác thực mọi API request. Lambda function extract user ID từ token để biết ai đang gọi API.
 
-\subsubsection{Next.js}
+\subsection{Next.js và TypeScript}
 
-Next.js là React framework được lựa chọn cho phần frontend của Lexi. Next.js với App Router cung cấp file-based routing, server components để tối ưu quá trình tải ban đầu, đồng thời hỗ trợ sẵn các tối ưu cho hình ảnh và font.
+Frontend em dùng Next.js 14 với App Router. Next.js giúp em xây dựng React app dễ dàng hơn với file-based routing.
 
-\noindent Lý do lựa chọn Next.js:
+TypeScript giúp em phát hiện lỗi sớm. Khi define type cho API response, nếu em gọi sai field, IDE sẽ báo lỗi ngay.
 
-\begin{itemize}
-    \item File-based routing tự động tạo route từ cấu trúc thư mục
-    \item Server components giúp giảm kích thước JavaScript bundle
-    \item Hỗ trợ tối ưu hình ảnh và font
-    \item Có thể triển khai lên AWS Amplify
-\end{itemize}
+\subsection{AWS SAM}
 
-\subsubsection{TypeScript}
+SAM (Serverless Application Model) giúp em định nghĩa infrastructure bằng code. Thay vì thao tác trên AWS Console, em viết file `template.yaml` để define Lambda, API Gateway và DynamoDB.
 
-TypeScript được sử dụng để tăng tính an toàn kiểu dữ liệu, đặc biệt khi làm việc với API contract phức tạp. Việc định nghĩa type cho API response và data model giúp phát hiện một số lỗi ở thời điểm biên dịch thay vì khi chạy, đồng thời cải thiện trải nghiệm phát triển thông qua autocomplete và inline documentation.
+Khi cần deploy, chỉ cần chạy `sam deploy` là SAM tự động tạo hoặc cập nhật tất cả resource.
 
-\subsubsection{Shadcn/ui và Tailwind CSS}
-
-Shadcn/ui được chọn làm component library vì cho phép đưa component trực tiếp vào dự án và tùy chỉnh theo nhu cầu. Các component được xây dựng trên Radix UI, hỗ trợ accessibility và được định kiểu bằng Tailwind CSS.
-
-Tailwind CSS với hướng tiếp cận utility-first hỗ trợ tăng tốc quá trình phát triển giao diện và xây dựng thiết kế responsive cho nhiều loại thiết bị.
-
-\subsection{Infrastructure as Code}
-
-\subsubsection{AWS SAM}
-
-AWS SAM là công cụ được sử dụng để định nghĩa và triển khai infrastructure của Lexi. SAM template định nghĩa các resource chính như Lambda functions, API Gateway, DynamoDB tables, Cognito User Pool và IAM roles.
-
-\noindent Lợi ích:
+\subsection{Những khó khăn em gặp}
 
 \begin{itemize}
-    \item Reproducibility: hỗ trợ triển khai stack nhất quán trên nhiều environment
-    \item Version control: infrastructure code được quản lý phiên bản trong Git
-    \item Least-privilege permissions: hỗ trợ cấu hình IAM roles phù hợp
-    \item Rollback: hỗ trợ khôi phục khi deployment gặp vấn đề
+    \item \textbf{DynamoDB schema}: Ban đầu em thiết kế chưa phù hợp nên phải refactor lại. Em học được rằng cần xác định access patterns trước.
+
+    \item \textbf{Bedrock streaming}: Xử lý streaming response phức tạp hơn em nghĩ. Em phải đọc docs kỹ và thử nghiệm nhiều lần.
+
+    \item \textbf{WebSocket}: Speaking Practice dùng WebSocket, em chưa từng làm real-time communication. Em phải tham khảo AWS samples và thử nghiệm từng bước.
+
+    \item \textbf{Clean Architecture}: Áp dụng Clean Architecture trong Lambda hơi khó vì Lambda function phải nhỏ gọn. Em phải cân bằng giữa separation of concerns và performance.
 \end{itemize}
-
-\subsubsection{CI/CD Pipeline}
-
-CI/CD pipeline được xây dựng với GitHub Actions và được kích hoạt khi có thay đổi trên main branch. Pipeline gồm ba giai đoạn chính: Test, Build và Deploy. Phần triển khai frontend được thực hiện thông qua AWS Amplify, hỗ trợ tự động build và deploy ứng dụng Next.js khi có commit mới.

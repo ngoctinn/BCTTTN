@@ -23,10 +23,14 @@
 
 \section{Kết luận chương}
 
-Chương 2 đã trình bày toàn diện về dự án Lexi từ giới thiệu, quy trình thực hiện, phân tích yêu cầu, lựa chọn công nghệ, thiết kế kiến trúc đến giao diện người dùng. Dự án được xây dựng với mục tiêu tạo ra một ứng dụng học tiếng Anh hiện đại, kết hợp trí tuệ nhân tạo và điện toán đám mây để mang lại trải nghiệm học tập cá nhân hóa.
+Chương 2 đã trình bày về dự án Lexi mà nhóm em xây dựng trong 8 tuần thực tập.
 
-Phần quy trình thực hiện đã làm rõ các giai đoạn phát triển dự án, từ tìm hiểu yêu cầu, thiết kế, phát triển, kiểm thử đến trình bày. Các công cụ quản lý và cộng tác như GitHub, GitHub Projects, Slack và AWS CloudWatch được sử dụng để hỗ trợ làm việc nhóm hiệu quả. Phần phân tích yêu cầu đã xác định rõ các yêu cầu chức năng (quản lý flashcard, AI Tutor, thực hành nói) và phi chức năng (hiệu năng, bảo mật, khả năng mở rộng).
+Về chức năng, nhóm hoàn thành được ba chức năng chính: Flashcard với Spaced Repetition, AI Tutor để hỏi đáp và Speaking Practice (dạng prototype). Ngoài ra còn có xác thực người dùng, dashboard và admin panel.
 
-Việc lựa chọn công nghệ AWS được trình bày trước phần thiết kế kiến trúc để người đọc hiểu rõ các công nghệ sẽ được sử dụng. Thiết kế kiến trúc serverless theo các nguyên tắc Clean Architecture đảm bảo hệ thống có khả năng tự động mở rộng theo tải, dễ bảo trì và kiểm thử. Giao diện người dùng được thiết kế theo hướng hiện đại, responsive và thân thiện với người dùng.
+Về công nghệ, em học được nhiều dịch vụ AWS: Lambda để chạy code serverless, DynamoDB để lưu dữ liệu NoSQL, Bedrock để tích hợp AI và Cognito để xác thực. Frontend dùng Next.js và TypeScript. Infrastructure được quản lý bằng AWS SAM.
 
-Chương tiếp theo sẽ trình bày chi tiết về kết quả thực tập, sản phẩm đã hoàn thành, vai trò cá nhân và những bài học kinh nghiệm rút ra từ quá trình phát triển dự án.
+Về kiến trúc, nhóm áp dụng Clean Architecture để code dễ bảo trì và Serverless để hệ thống tự động scale. DynamoDB được thiết kế theo single-table pattern.
+
+Về quy trình, nhóm làm việc theo Agile với sprint 1 tuần, dùng Git flow để quản lý code và code review để học hỏi lẫn nhau.
+
+Chương tiếp theo sẽ trình bày kết quả cụ thể, vai trò của em trong dự án và những bài học em rút ra.

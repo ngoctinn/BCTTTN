@@ -1,274 +1,106 @@
-\section{Quy trình thực hiện dự án}
+\section{Cách nhóm làm việc}
 
-\subsection{Tổng quan quy trình}
+\subsection{Quy trình chung}
 
-Dự án Lexi được thực hiện theo quy trình phát triển phần mềm có cấu trúc, kết hợp các phương pháp Agile và DevOps nhằm đảm bảo tiến độ, chất lượng và khả năng thích ứng với các thay đổi trong quá trình phát triển. Quy trình được chia thành các giai đoạn rõ ràng, mỗi giai đoạn có mục tiêu và sản phẩm đầu ra cụ thể.
+\noindent Nhóm em làm việc theo quy trình Agile đơn giản, chia thành 5 giai đoạn trong 8 tuần:
 
-\subsection{Các giai đoạn thực hiện}
+\begin{enumerate}
+    \item \textbf{Tuần 1-2}: Tìm hiểu yêu cầu, brainstorm ý tưởng, lập kế hoạch
+    \item \textbf{Tuần 2-3}: Thiết kế kiến trúc, chọn công nghệ, làm proof of concept
+    \item \textbf{Tuần 3-7}: Code các chức năng, deploy lên AWS
+    \item \textbf{Tuần 7-8}: Test, sửa bug, hoàn thiện
+    \item \textbf{Tuần 8}: Demo và bàn giao
+\end{enumerate}
 
-\subsubsection{Giai đoạn 1: Tìm hiểu yêu cầu và lập kế hoạch}
+\subsection{Giai đoạn 1-2: Lập kế hoạch và thiết kế}
 
-\noindent Thời gian: Tuần 1-2
+Ban đầu nhóm brainstorm nhiều ý tưởng như ứng dụng học tiếng Anh, ứng dụng quản lý chi tiêu và ứng dụng đặt lịch hẹn. Cuối cùng, nhóm chọn ứng dụng học tiếng Anh vì phù hợp với AI và có nhiều chức năng để triển khai.
 
-\noindent Mục tiêu:
+Nhóm nghiên cứu các ứng dụng tương tự như Duolingo và Elsa Speak để học cách họ thiết kế trải nghiệm người dùng. Sau đó, nhóm xác định ba chức năng chính: Flashcard, AI Tutor và Speaking Practice.
+
+Về công nghệ, nhóm so sánh Lambda với EC2, DynamoDB với RDS. Cuối cùng, nhóm chọn Serverless vì phù hợp với yêu cầu của chương trình và dễ mở rộng.
+
+Em học được cách thiết kế DynamoDB schema. Thay vì nghĩ theo kiểu SQL, em phải tự hỏi: "Mình sẽ truy vấn dữ liệu như thế nào?" rồi mới thiết kế key.
+
+\subsection{Giai đoạn 3-7: Phát triển}
+
+\noindent Đây là giai đoạn em code nhiều nhất. Nhóm phân chia công việc như sau:
+
 \begin{itemize}
-    \item Xác định bài toán và đối tượng người dùng
-    \item Thu thập yêu cầu chức năng và phi chức năng
-    \item Nghiên cứu các giải pháp tương tự trên thị trường
-    \item Xác định phạm vi dự án và các ràng buộc kỹ thuật
-    \item Lập kế hoạch thực hiện chi tiết
+    \item Em tham gia phát triển nhiều mảng của dự án, chủ yếu là backend, frontend và tích hợp AI
+    \item Các thành viên khác cùng phối hợp theo từng task, không phân vai trò cố định
 \end{itemize}
 
-\noindent Hoạt động chính:
+\noindent Nhóm làm việc theo sprint 1 tuần:
+
 \begin{itemize}
-    \item Brainstorming ý tưởng dự án với nhóm
-    \item Phân tích nhu cầu học tiếng Anh của người dùng mục tiêu
-    \item Nghiên cứu các ứng dụng học tiếng Anh hiện có: Duolingo, Elsa Speak, Cake
-    \item Xác định các tính năng cốt lõi: Flashcard, AI Tutor, Speaking Practice
-    \item Trao đổi với người hướng dẫn về tính khả thi kỹ thuật
-    \item Phân chia công việc giữa các thành viên trong nhóm
+    \item Đầu tuần: Sprint planning, chia task
+    \item Hàng ngày: Daily standup 15 phút để sync tiến độ
+    \item Cuối tuần: Review code, merge vào main branch
 \end{itemize}
 
-\noindent Sản phẩm đầu ra:
+\noindent Em học được cách dùng Git flow:
+
 \begin{itemize}
-    \item Tài liệu yêu cầu dự án (Project Requirements Document)
-    \item Danh sách user stories và use cases
-    \item Kế hoạch thực hiện chi tiết với timeline
-    \item Phân công nhiệm vụ cho từng thành viên
+    \item Tạo feature branch từ main
+    \item Code và commit thường xuyên
+    \item Tạo pull request khi xong
+    \item Người khác review code
+    \item Merge vào main sau khi pass review
 \end{itemize}
 
-\subsubsection{Giai đoạn 2: Thiết kế kiến trúc và công nghệ}
+Code review giúp em học được nhiều. Khi người khác review code của em, họ chỉ ra những chỗ có thể viết tốt hơn. Khi em review code của người khác, em học được cách họ giải quyết vấn đề.
 
-\noindent Thời gian: Tuần 2-3
+\subsection{Giai đoạn 7-8: Test và hoàn thiện}
 
-\noindent Mục tiêu:
+\noindent Trong tuần 7-8, nhóm tập trung test và sửa bug:
+
 \begin{itemize}
-    \item Thiết kế kiến trúc tổng thể của hệ thống
-    \item Lựa chọn công nghệ và dịch vụ AWS phù hợp
-    \item Thiết kế cơ sở dữ liệu và API
-    \item Thiết kế giao diện người dùng
-    \item Xây dựng proof of concept cho các tính năng phức tạp
+    \item Test các chức năng chính: đăng ký, đăng nhập, flashcard, AI Tutor
+    \item Test trên nhiều trình duyệt: Chrome, Firefox, Safari
+    \item Test trên mobile để đảm bảo responsive
+    \item Sửa các bug phát hiện được
 \end{itemize}
 
-\noindent Hoạt động chính:
-\begin{itemize}
-    \item Nghiên cứu kiến trúc Serverless và Clean Architecture
-    \item So sánh các dịch vụ AWS: Lambda vs EC2, DynamoDB vs RDS
-    \item Thiết kế single-table schema cho DynamoDB
-    \item Xác định access patterns và thiết kế partition key, sort key
-    \item Thiết kế API endpoints và request/response format
-    \item Tạo wireframes và mockups cho các màn hình chính
-    \item Thử nghiệm tích hợp Amazon Bedrock với Claude 3 Haiku
-    \item Đánh giá chi phí ước tính cho các dịch vụ AWS
-\end{itemize}
+Em nhận ra rằng khâu test rất quan trọng. Nhiều bug chỉ phát hiện được khi kiểm thử thực tế, không phải ngay lúc code.
 
-\noindent Sản phẩm đầu ra:
-\begin{itemize}
-    \item Sơ đồ kiến trúc tổng thể (Architecture Diagram)
-    \item Tài liệu thiết kế cơ sở dữ liệu (Database Design Document)
-    \item Tài liệu thiết kế API (API Design Document)
-    \item Wireframes và mockups giao diện
-    \item Proof of concept cho AI Tutor với Bedrock
-\end{itemize}
-
-\subsubsection{Giai đoạn 3: Phát triển và triển khai}
-
-\noindent Thời gian: Tuần 3-7
-
-\noindent Mục tiêu:
-\begin{itemize}
-    \item Xây dựng các chức năng theo thứ tự ưu tiên
-    \item Triển khai infrastructure với AWS SAM
-    \item Tích hợp frontend và backend
-    \item Thiết lập CI/CD pipeline
-    \item Triển khai lên môi trường development và staging
-\end{itemize}
-
-\noindent Hoạt động chính:
-\begin{itemize}
-    \item Thiết lập môi trường phát triển: Git repository, AWS account, IDE
-    \item Xây dựng infrastructure với AWS SAM templates
-    \item Phát triển backend Lambda functions theo Clean Architecture
-    \item Phát triển frontend với Next.js và TypeScript
-    \item Tích hợp Amazon Cognito cho xác thực người dùng
-    \item Tích hợp Amazon Bedrock cho AI Tutor
-    \item Xây dựng chức năng Flashcard với thuật toán SM-2
-    \item Xây dựng chức năng Speaking Practice với WebSocket
-    \item Thiết lập GitHub Actions cho CI/CD
-    \item Triển khai frontend lên AWS Amplify
-    \item Triển khai backend lên AWS Lambda qua SAM
-\end{itemize}
-
-\noindent Phương pháp làm việc:
-\begin{itemize}
-    \item Sprint planning mỗi tuần với danh sách tasks cụ thể
-    \item Daily standup để đồng bộ tiến độ và giải quyết blockers
-    \item Code review trước khi merge vào main branch
-    \item Sử dụng Git flow: feature branches, pull requests, code review
-    \item Automated testing với unit tests và integration tests
-    \item Continuous deployment khi merge vào main branch
-\end{itemize}
-
-\noindent Sản phẩm đầu ra:
-\begin{itemize}
-    \item Mã nguồn backend với Lambda functions
-    \item Mã nguồn frontend với Next.js
-    \item Infrastructure as Code với AWS SAM templates
-    \item CI/CD pipeline với GitHub Actions
-    \item Ứng dụng triển khai trên môi trường development
-\end{itemize}
-
-\subsubsection{Giai đoạn 4: Kiểm thử và hoàn thiện}
-
-\noindent Thời gian: Tuần 7-8
-
-\noindent Mục tiêu:
-\begin{itemize}
-    \item Kiểm thử các chức năng chính
-    \item Sửa lỗi và cải thiện hiệu năng
-    \item Hoàn thiện giao diện người dùng
-    \item Chuẩn bị tài liệu và demo
-    \item Triển khai lên môi trường production (nếu có)
-\end{itemize}
-
-\noindent Hoạt động chính:
-\begin{itemize}
-    \item Kiểm thử chức năng (functional testing) cho các user stories
-    \item Kiểm thử tích hợp (integration testing) giữa frontend và backend
-    \item Kiểm thử bảo mật: authentication, authorization, input validation
-    \item Kiểm thử hiệu năng: response time, concurrent users
-    \item Kiểm thử trên nhiều trình duyệt và thiết bị
-    \item Sửa lỗi và cải thiện trải nghiệm người dùng
-    \item Tối ưu hiệu năng: lazy loading, code splitting, caching
-    \item Viết tài liệu kỹ thuật: README, API documentation, deployment guide
-    \item Chuẩn bị slide và demo cho buổi trình bày
-    \item Triển khai lên môi trường production: \textbf{[CẦN BỔ SUNG]}
-\end{itemize}
-
-\noindent Sản phẩm đầu ra:
-\begin{itemize}
-    \item Ứng dụng hoàn chỉnh với các chức năng chính
-    \item Tài liệu kỹ thuật đầy đủ
-    \item Slide trình bày và video demo
-    \item Báo cáo kết quả kiểm thử: \textbf{[CẦN BỔ SUNG]}
-\end{itemize}
-
-\subsubsection{Giai đoạn 5: Trình bày và bàn giao}
-
-\noindent Thời gian: Tuần 8
-
-\noindent Mục tiêu:
-\begin{itemize}
-    \item Trình bày sản phẩm trước người hướng dẫn và đội ngũ AWS
-    \item Thu thập phản hồi và đánh giá
-    \item Bàn giao tài liệu và mã nguồn
-    \item Tổng kết bài học kinh nghiệm
-\end{itemize}
-
-\noindent Hoạt động chính:
-\begin{itemize}
-    \item Chuẩn bị buổi demo: kiểm tra môi trường, chuẩn bị dữ liệu mẫu
-    \item Trình bày kiến trúc, công nghệ và các chức năng chính
-    \item Demo trực tiếp các tính năng: đăng ký, đăng nhập, flashcard, AI Tutor, speaking practice
-    \item Trả lời câu hỏi từ người hướng dẫn và đội ngũ AWS
-    \item Thu thập phản hồi và ghi nhận các điểm cần cải thiện
-    \item Bàn giao mã nguồn, tài liệu và hướng dẫn triển khai
-    \item Viết báo cáo thực tập
-\end{itemize}
-
-\noindent Kết quả:
-\begin{itemize}
-    \item Buổi trình bày thành công: \textbf{[CẦN BỔ SUNG]}
-    \item Phản hồi từ người hướng dẫn: \textbf{[CẦN BỔ SUNG]}
-    \item Chứng nhận hoàn thành chương trình First Cloud AI Journey
-    \item Báo cáo thực tập hoàn chỉnh
-\end{itemize}
-
-\subsection{Công cụ quản lý và cộng tác}
-
-\subsubsection{Quản lý mã nguồn}
+\subsection{Công cụ nhóm dùng}
 
 \begin{itemize}
-    \item \textbf{GitHub}: Lưu trữ mã nguồn, quản lý phiên bản với Git
-    \item \textbf{Git Flow}: Quy trình làm việc với feature branches, pull requests
-    \item \textbf{Code Review}: Mỗi pull request cần ít nhất một người review trước khi merge
-    \item \textbf{Branch Protection}: Main branch được bảo vệ, không cho phép push trực tiếp
-\end{itemize}
-
-\subsubsection{Quản lý công việc}
-
-\begin{itemize}
-    \item \textbf{GitHub Projects}: Quản lý tasks, user stories và sprint backlog
-    \item \textbf{GitHub Issues}: Theo dõi bugs, features và improvements
-    \item \textbf{Milestones}: Đánh dấu các mốc quan trọng trong dự án
-    \item \textbf{Labels}: Phân loại issues theo loại (bug, feature, documentation)
-\end{itemize}
-
-\subsubsection{Giao tiếp và cộng tác}
-
-\begin{itemize}
-    \item \textbf{Slack/Discord}: Giao tiếp hàng ngày giữa các thành viên nhóm
-    \item \textbf{Google Meet/Zoom}: Họp nhóm, daily standup, sprint planning
-    \item \textbf{Google Docs}: Soạn thảo tài liệu chung, meeting notes
-    \item \textbf{Figma}: Thiết kế giao diện, wireframes, mockups
-\end{itemize}
-
-\subsubsection{Giám sát và logging}
-
-\begin{itemize}
-    \item \textbf{AWS CloudWatch}: Theo dõi logs, metrics và alarms
-    \item \textbf{AWS X-Ray}: Distributed tracing cho các Lambda functions
-    \item \textbf{CloudWatch Dashboards}: Trực quan hóa metrics quan trọng
-    \item \textbf{CloudWatch Alarms}: Cảnh báo khi có vấn đề về hiệu năng hoặc lỗi
-\end{itemize}
-
-\subsection{Vai trò và phân công công việc}
-
-Nhóm dự án Lexi gồm \textbf{[CẦN BỔ SUNG số thành viên]} thành viên, mỗi người đảm nhận các vai trò và nhiệm vụ cụ thể:
-
-\noindent Vai trò cá nhân của em trong nhóm: \textbf{[CẦN BỔ SUNG]}
-
-\noindent Các nhiệm vụ cụ thể em đã thực hiện:
-\begin{itemize}
-    \item \textbf{[CẦN BỔ SUNG]}
-\end{itemize}
-
-\noindent Mức độ đóng góp cá nhân:
-\begin{itemize}
-    \item \textbf{[CẦN BỔ SUNG]}
+    \item \textbf{GitHub}: Lưu code, quản lý version
+    \item \textbf{GitHub Projects}: Quản lý task, theo dõi tiến độ
+    \item \textbf{Slack/Discord}: Chat hàng ngày
+    \item \textbf{Google Meet}: Họp nhóm, daily standup
+    \item \textbf{CloudWatch}: Xem log khi debug
 \end{itemize}
 
 \subsection{Khó khăn và cách giải quyết}
 
-Trong quá trình thực hiện dự án, nhóm gặp phải một số khó khăn và đã tìm cách giải quyết như sau:
-
 \subsubsection{Khó khăn về kỹ thuật}
 
 \begin{itemize}
-    \item \textbf{DynamoDB Single-Table Design}: Thiết kế schema cho DynamoDB khác biệt so với cơ sở dữ liệu quan hệ. Nhóm đã nghiên cứu các best practices, tham khảo AWS documentation và trao đổi với người hướng dẫn để xác định access patterns trước khi thiết kế khóa.
+    \item \textbf{DynamoDB schema}: Ban đầu em thiết kế chưa hợp lý nên truy vấn chậm. Em phải đọc lại tài liệu, tham khảo best practices rồi refactor lại schema.
 
-    \item \textbf{Amazon Bedrock Integration}: Tích hợp foundation model với streaming response đòi hỏi xử lý bất đồng bộ phức tạp. Nhóm đã nghiên cứu AWS SDK documentation, thử nghiệm với các ví dụ mẫu và tối ưu prompt engineering để cải thiện chất lượng phản hồi.
+    \item \textbf{Bedrock streaming}: Xử lý streaming response khá phức tạp. Em đọc AWS SDK docs, thử nghiệm với code mẫu rồi mới tích hợp vào dự án.
 
-    \item \textbf{WebSocket cho Speaking Practice}: Xây dựng real-time communication với WebSocket API Gateway và Lambda là thách thức mới. Nhóm đã tham khảo AWS samples, thực hành với các ví dụ đơn giản trước khi tích hợp vào dự án chính.
-
-    \item \textbf{Clean Architecture}: Áp dụng Clean Architecture trong môi trường Serverless đòi hỏi cách tổ chức mã nguồn khác biệt. Nhóm đã nghiên cứu các mẫu thiết kế, tham khảo các dự án mẫu và điều chỉnh cho phù hợp với Lambda functions.
+    \item \textbf{WebSocket}: Em chưa từng làm real-time communication trước đó. Em tham khảo AWS samples, làm theo từng bước và test nhiều lần mới chạy ổn định.
 \end{itemize}
 
-\subsubsection{Khó khăn về quản lý dự án}
+\subsubsection{Khó khăn về làm việc nhóm}
 
 \begin{itemize}
-    \item \textbf{Phân chia công việc}: Ban đầu việc phân chia công việc chưa rõ ràng, dẫn đến trùng lặp hoặc bỏ sót. Nhóm đã áp dụng GitHub Projects để quản lý tasks chi tiết hơn và tổ chức daily standup để đồng bộ tiến độ.
+    \item \textbf{Phân chia công việc}: Ban đầu việc chia việc chưa rõ ràng, có lúc trùng lặp, có lúc bỏ sót. Nhóm dùng GitHub Projects để quản lý task chi tiết hơn.
 
-    \item \textbf{Quản lý thời gian}: Một số tasks mất nhiều thời gian hơn dự kiến, ảnh hưởng đến tiến độ chung. Nhóm đã điều chỉnh scope, ưu tiên các chức năng cốt lõi và hoãn các tính năng phụ sang giai đoạn sau.
+    \item \textbf{Merge conflicts}: Nhiều người code cùng lúc nên hay bị conflict. Nhóm học cách tách nhỏ pull request và merge thường xuyên hơn.
 
-    \item \textbf{Merge conflicts}: Khi nhiều người làm việc trên cùng một file, xung đột mã nguồn xảy ra thường xuyên. Nhóm đã áp dụng Git flow rõ ràng hơn, tách nhỏ pull requests và tăng tần suất merge để giảm conflicts.
+    \item \textbf{Quản lý thời gian}: Một số task mất nhiều thời gian hơn dự kiến. Nhóm phải điều chỉnh scope và ưu tiên chức năng quan trọng trước.
 \end{itemize}
 
-\subsubsection{Khó khăn về học tập}
+\subsubsection{Bài học rút ra}
 
 \begin{itemize}
-    \item \textbf{Công nghệ mới}: Nhiều công nghệ như Serverless, DynamoDB, Bedrock là mới với các thành viên. Nhóm đã dành thời gian học tập qua AWS documentation, hands-on labs, video tutorials và trao đổi với người hướng dẫn.
-
-    \item \textbf{Best practices}: Thiếu kinh nghiệm về các phương pháp tốt nhất trong phát triển phần mềm trên đám mây. Nhóm đã tham khảo AWS Well-Architected Framework, đọc blog posts từ AWS và học hỏi từ các dự án mẫu.
+    \item Tự học rất quan trọng. Với nhiều công nghệ mới, em phải tự đọc docs và thử nghiệm.
+    \item Code review giúp em học được nhiều từ người khác.
+    \item Giao tiếp thường xuyên giúp team làm việc hiệu quả hơn.
+    \item Biết cách tìm kiếm và đọc tài liệu cũng quan trọng không kém việc ghi nhớ.
 \end{itemize}
-

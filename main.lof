@@ -3,30 +3,27 @@
 \contentsline {figure}{\numberline {1.1}{\ignorespaces Logo Amazon Web Services}}{1}{figure.caption.9}%
 \contentsline {figure}{\numberline {1.2}{\ignorespaces Hạ tầng toàn cầu của Amazon Web Services}}{2}{figure.caption.10}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2.1}{\ignorespaces Nền tảng mô hình hóa dữ liệu trong DynamoDB}}{24}{figure.caption.11}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Kiến trúc tổng thể của hệ thống Lexi}}{26}{figure.caption.12}%
-\contentsline {figure}{\numberline {2.3}{\ignorespaces Bốn lớp của Clean Architecture trong backend Lexi}}{28}{figure.caption.13}%
-\contentsline {figure}{\numberline {2.4}{\ignorespaces Cấu trúc thư mục theo Clean Architecture}}{30}{figure.caption.14}%
-\contentsline {figure}{\numberline {2.5}{\ignorespaces Single-table design schema trong DynamoDB}}{31}{figure.caption.15}%
-\contentsline {figure}{\numberline {2.6}{\ignorespaces Orchestration flow trong Clean Architecture}}{32}{figure.caption.16}%
-\contentsline {figure}{\numberline {2.7}{\ignorespaces Giao diện trang chủ Lexi}}{35}{figure.caption.17}%
-\contentsline {figure}{\numberline {2.8}{\ignorespaces Giao diện đăng nhập}}{35}{figure.caption.18}%
-\contentsline {figure}{\numberline {2.9}{\ignorespaces Giao diện đăng ký tài khoản}}{36}{figure.caption.19}%
-\contentsline {figure}{\numberline {2.10}{\ignorespaces Giao diện quên mật khẩu}}{36}{figure.caption.20}%
-\contentsline {figure}{\numberline {2.11}{\ignorespaces Giao diện đặt lại mật khẩu}}{37}{figure.caption.21}%
-\contentsline {figure}{\numberline {2.12}{\ignorespaces Onboarding - Nhập tên hiển thị}}{37}{figure.caption.22}%
-\contentsline {figure}{\numberline {2.13}{\ignorespaces Onboarding - Chọn trình độ tiếng Anh}}{38}{figure.caption.23}%
-\contentsline {figure}{\numberline {2.14}{\ignorespaces Onboarding - Chọn mục tiêu học tập}}{38}{figure.caption.24}%
-\contentsline {figure}{\numberline {2.15}{\ignorespaces Dashboard tổng quan}}{39}{figure.caption.25}%
-\contentsline {figure}{\numberline {2.16}{\ignorespaces Trang cài đặt hồ sơ}}{39}{figure.caption.26}%
-\contentsline {figure}{\numberline {2.17}{\ignorespaces Danh sách flashcards}}{40}{figure.caption.27}%
-\contentsline {figure}{\numberline {2.18}{\ignorespaces Giao diện ôn tập flashcard}}{40}{figure.caption.28}%
-\contentsline {figure}{\numberline {2.19}{\ignorespaces Lộ trình speaking practice}}{41}{figure.caption.29}%
-\contentsline {figure}{\numberline {2.20}{\ignorespaces Drawer chọn kịch bản speaking}}{41}{figure.caption.30}%
-\contentsline {figure}{\numberline {2.21}{\ignorespaces Giao diện phiên speaking}}{42}{figure.caption.31}%
-\contentsline {figure}{\numberline {2.22}{\ignorespaces Admin dashboard}}{42}{figure.caption.32}%
-\contentsline {figure}{\numberline {2.23}{\ignorespaces Quản lý người dùng}}{43}{figure.caption.33}%
-\contentsline {figure}{\numberline {2.24}{\ignorespaces Quản lý kịch bản speaking}}{43}{figure.caption.34}%
-\contentsline {figure}{\numberline {2.25}{\ignorespaces Drawer chỉnh sửa kịch bản}}{44}{figure.caption.35}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Kiến trúc tổng thể của Lexi}}{15}{figure.caption.11}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Bốn lớp của Clean Architecture}}{16}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Single-table design trong DynamoDB}}{17}{figure.caption.13}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Giao diện trang chủ Lexi}}{20}{figure.caption.14}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Giao diện đăng nhập}}{20}{figure.caption.15}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Giao diện đăng ký tài khoản}}{21}{figure.caption.16}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Giao diện quên mật khẩu}}{21}{figure.caption.17}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Giao diện đặt lại mật khẩu}}{22}{figure.caption.18}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Onboarding - Nhập tên hiển thị}}{22}{figure.caption.19}%
+\contentsline {figure}{\numberline {2.10}{\ignorespaces Onboarding - Chọn trình độ tiếng Anh}}{23}{figure.caption.20}%
+\contentsline {figure}{\numberline {2.11}{\ignorespaces Onboarding - Chọn mục tiêu học tập}}{23}{figure.caption.21}%
+\contentsline {figure}{\numberline {2.12}{\ignorespaces Dashboard tổng quan}}{24}{figure.caption.22}%
+\contentsline {figure}{\numberline {2.13}{\ignorespaces Trang cài đặt hồ sơ}}{24}{figure.caption.23}%
+\contentsline {figure}{\numberline {2.14}{\ignorespaces Danh sách flashcards}}{25}{figure.caption.24}%
+\contentsline {figure}{\numberline {2.15}{\ignorespaces Giao diện ôn tập flashcard}}{25}{figure.caption.25}%
+\contentsline {figure}{\numberline {2.16}{\ignorespaces Lộ trình speaking practice}}{26}{figure.caption.26}%
+\contentsline {figure}{\numberline {2.17}{\ignorespaces Drawer chọn kịch bản speaking}}{26}{figure.caption.27}%
+\contentsline {figure}{\numberline {2.18}{\ignorespaces Giao diện phiên speaking}}{27}{figure.caption.28}%
+\contentsline {figure}{\numberline {2.19}{\ignorespaces Admin dashboard}}{27}{figure.caption.29}%
+\contentsline {figure}{\numberline {2.20}{\ignorespaces Quản lý người dùng}}{28}{figure.caption.30}%
+\contentsline {figure}{\numberline {2.21}{\ignorespaces Quản lý kịch bản speaking}}{28}{figure.caption.31}%
+\contentsline {figure}{\numberline {2.22}{\ignorespaces Drawer chỉnh sửa kịch bản}}{29}{figure.caption.32}%
 \addvspace {10\p@ }
 \contentsfinish 

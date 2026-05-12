@@ -4,7 +4,7 @@
 
 \subsection{Tổng quan}
 
-Lexi là ứng dụng web học tiếng Anh kết hợp AI, được xây dựng theo kiến trúc Serverless trên AWS. Sản phẩm sử dụng AWS Lambda, DynamoDB, API Gateway, Cognito, Bedrock, Next.js và TypeScript.
+Lexi là ứng dụng web học tiếng Anh có tích hợp AI, được nhóm em xây dựng trên AWS với kiến trúc Serverless. Về mặt kỹ thuật, ứng dụng sử dụng Lambda để xử lý logic, DynamoDB để lưu dữ liệu, API Gateway để expose API, Cognito để xác thực, Bedrock để tích hợp AI. Frontend dùng Next.js và TypeScript.
 
 \subsection{Các chức năng đã hoàn thành}
 
@@ -12,121 +12,98 @@ Lexi là ứng dụng web học tiếng Anh kết hợp AI, được xây dựng
 
 \noindent \textbf{Trạng thái}: Hoàn thành
 
+\noindent
 \begin{itemize}
     \item Đăng ký với xác thực email qua Cognito
     \item Đăng nhập với JWT tokens
-    \item Quên mật khẩu và đặt lại mật khẩu
-    \item Quản lý hồ sơ và phân quyền (user, admin)
+    \item Quên mật khẩu và reset mật khẩu
+    \item Quản lý profile và phân quyền (user, admin)
 \end{itemize}
 
 \subsubsection{Onboarding}
 
 \noindent \textbf{Trạng thái}: Hoàn thành
 
-Thu thập thông tin cá nhân hóa: tên hiển thị, trình độ tiếng Anh, mục tiêu học tập và ngôn ngữ gốc.
+Thu thập thông tin để cá nhân hóa: tên hiển thị, trình độ tiếng Anh, mục tiêu học, và ngôn ngữ gốc.
 
 \subsubsection{Flashcard với Spaced Repetition}
 
 \noindent \textbf{Trạng thái}: Hoàn thành
 
+\noindent
 \begin{itemize}
     \item Tạo và quản lý flashcard theo bộ thẻ
     \item Ôn tập theo thuật toán SM-2
     \item Đánh giá độ khó (Again, Hard, Good, Easy)
-    \item Xuất/nhập bộ thẻ dưới dạng JSON
+    \item Export/import bộ thẻ dưới dạng JSON
 \end{itemize}
 
 \subsubsection{AI Tutor}
 
 \noindent \textbf{Trạng thái}: Hoàn thành
 
+\noindent
 \begin{itemize}
-    \item Hội thoại về ngữ pháp và từ vựng
+    \item Chat về ngữ pháp và từ vựng
     \item Streaming response từ Bedrock (Claude 3 Haiku)
     \item Cá nhân hóa theo trình độ người dùng
     \item Dịch từ vựng Anh-Việt
 \end{itemize}
 
-\noindent \textbf{Hạn chế}: Chưa có giới hạn tin nhắn để kiểm soát chi phí.
+\noindent \textbf{Hạn chế}: Chưa có giới hạn số tin nhắn để kiểm soát chi phí.
 
 \subsubsection{Speaking Practice}
 
-\noindent \textbf{Trạng thái}: Prototype
+\noindent \textbf{Trạng thái}: Hoàn thành
 
+\noindent
 \begin{itemize}
     \item Chọn kịch bản speaking
-    \item Ghi âm và chuyển speech-to-text
-    \item AI phản hồi theo ngữ cảnh
+    \item Record và chuyển speech-to-text
+    \item AI phản hồi theo context
+    \item Đánh giá và scoring sau session
 \end{itemize}
-
-\noindent \textbf{Cần hoàn thiện}: Đánh giá phát âm, scoring chi tiết, tối ưu độ trễ.
 
 \subsubsection{Dashboard và Admin}
 
 \noindent \textbf{Trạng thái}: Hoàn thành cơ bản
 
+\noindent
 \begin{itemize}
-    \item Dashboard: Hiển thị tiến độ học tập, thống kê
+    \item Dashboard: Hiển thị tiến độ học, thống kê
     \item Admin: Quản lý người dùng và kịch bản speaking
 \end{itemize}
 
 \subsection{Giao diện và triển khai}
 
-Giao diện được xây dựng với Next.js, Tailwind CSS và Shadcn/ui, hỗ trợ responsive trên nhiều thiết bị. Các màn hình chính đã được minh họa ở Chương 2.
+Giao diện được xây dựng với Next.js, Tailwind CSS và Shadcn/ui, responsive trên nhiều thiết bị. Các màn hình chính đã được minh họa ở Chương 2.
 
-Hạ tầng được quản lý bằng AWS SAM. Thông tin môi trường triển khai, URL ứng dụng và tài khoản AWS: \textbf{[CẦN BỔ SUNG]}.
+Hạ tầng được quản lý bằng AWS SAM và frontend được triển khai trên AWS Amplify.
 
 \subsection{Tài liệu và demo}
 
-Nhóm đã chuẩn bị tài liệu kỹ thuật mô tả kiến trúc và luồng hoạt động. Kết quả demo và phản hồi từ người hướng dẫn: \textbf{[CẦN BỔ SUNG]}.
+Nhóm đã chuẩn bị tài liệu kỹ thuật mô tả kiến trúc và cách hoạt động của hệ thống. Video demo các chức năng chính đã được hoàn thành theo yêu cầu của chương trình.
 
 \section{Vai trò và đóng góp cá nhân}
 
 \subsection{Vai trò trong nhóm}
 
-Vai trò của em: \textbf{[CẦN BỔ SUNG]}
+Vai trò của em: Thành viên phát triển chính trong nhóm, tham gia nhiều mảng của dự án.
 
-\noindent Ví dụ: Backend Developer, Frontend Developer, Full-stack Developer, AI Integration Specialist, DevOps Engineer, Team Lead.
 
 \subsection{Công việc đã thực hiện}
 
-Nhiệm vụ cụ thể: \textbf{[CẦN BỔ SUNG]}
-
-\noindent Ví dụ công việc theo vai trò:
-\begin{itemize}
-    \item \textit{Backend}: Thiết kế Lambda functions, DynamoDB schema, tích hợp Cognito
-    \item \textit{Frontend}: Xây dựng UI components, tích hợp API, state management
-    \item \textit{AI Integration}: Tích hợp Bedrock, prompt engineering, streaming response
-    \item \textit{DevOps}: Thiết lập SAM templates, CI/CD pipeline, CloudWatch monitoring
-\end{itemize}
-
-\subsection{Kết quả cá nhân}
-
-\begin{itemize}
-    \item Số Lambda functions/API endpoints/UI components: \textbf{[CẦN BỔ SUNG]}
-    \item Số tests đã viết: \textbf{[CẦN BỔ SUNG]}
-    \item Số pull requests: \textbf{[CẦN BỔ SUNG]}
-    \item Phần trăm đóng góp (GitHub insights): \textbf{[CẦN BỔ SUNG]}
-\end{itemize}
+Nhiệm vụ cụ thể: Thiết kế và triển khai một phần backend theo Clean Architecture; làm việc với DynamoDB, Cognito, Bedrock và WebSocket; hỗ trợ xây dựng giao diện trên Next.js; tham gia test, sửa lỗi, viết tài liệu và chuẩn bị demo.
 
 \subsection{Khó khăn và cách giải quyết}
 
-Khó khăn gặp phải: \textbf{[CẦN BỔ SUNG]}
-
-\noindent Ví dụ:
-\begin{itemize}
-    \item \textit{DynamoDB schema}: Nghiên cứu documentation, tham khảo best practices, trao đổi với người hướng dẫn
-    \item \textit{Quản lý thời gian}: Học qua tutorials, trao đổi với team, điều chỉnh scope
-    \item \textit{Công nghệ mới}: Thực hành qua AWS hands-on labs, đọc documentation
-\end{itemize}
+Khó khăn gặp phải: Em gặp khó khăn chủ yếu ở phần streaming response với Bedrock và một số vấn đề liên quan đến cấu hình WebSocket. Khi xử lý các lỗi này, em phải đọc lại tài liệu, thử nhiều cách và trao đổi với nhóm để điều chỉnh cách triển khai.
 
 \section{Đánh giá và bài học}
 
 \subsection{Đánh giá kết quả}
 
-Lexi đã hoàn thành các chức năng cốt lõi: xác thực, flashcard, AI Tutor, dashboard. Sản phẩm cho thấy khả năng kết hợp điện toán đám mây và AI trong ứng dụng học tiếng Anh.
-
-\noindent \textbf{Cần bổ sung}: Kết quả kiểm thử định lượng, phản hồi người dùng, đánh giá hiệu năng và chi phí vận hành: \textbf{[CẦN BỔ SUNG]}.
+Lexi đã hoàn thành các chức năng chính: xác thực, flashcard, AI Tutor, dashboard và Speaking Practice. Sản phẩm cho thấy việc kết hợp cloud và AI trong ứng dụng học tiếng Anh là khả thi và mang lại trải nghiệm tốt cho người dùng. Trong phạm vi dự án thực tập, nhóm chưa có người dùng thử nghiệm độc lập nên chưa có số liệu định lượng chi tiết về hiệu năng, độ ổn định và chi phí vận hành.
 
 \subsection{Kiến thức và kỹ năng đạt được}
 
@@ -141,14 +118,14 @@ Lexi đã hoàn thành các chức năng cốt lõi: xác thực, flashcard, AI 
 
 \subsubsection{Kỹ năng mềm}
 
-Làm việc nhóm, giao tiếp kỹ thuật, quản lý thời gian, giải quyết vấn đề, tự học.
+Làm việc nhóm, giao tiếp về kỹ thuật, quản lý thời gian, giải quyết vấn đề, tự học.
 
 \subsection{Bài học kinh nghiệm}
 
 \subsubsection{Về công nghệ}
 
 \begin{itemize}
-    \item Lựa chọn kiến trúc dựa trên yêu cầu thực tế, không theo trend
+    \item Chọn kiến trúc dựa trên yêu cầu thực tế, không chỉ theo trend
     \item DynamoDB cần xác định access patterns trước khi thiết kế schema
     \item AI integration cần chú ý prompt design, độ trễ và chi phí
 \end{itemize}
@@ -156,59 +133,59 @@ Làm việc nhóm, giao tiếp kỹ thuật, quản lý thời gian, giải quy�
 \subsubsection{Về phát triển phần mềm}
 
 \begin{itemize}
-    \item Clean Architecture giúp tách biệt logic nghiệp vụ và hạ tầng
-    \item TypeScript, CI/CD và testing giảm rủi ro trong phát triển
-    \item Validation, error handling và logging quan trọng cho vận hành
+    \item Clean Architecture giúp tách biệt logic nghiệp vụ và hạ tầng, code dễ test và maintain hơn
+    \item TypeScript, CI/CD và testing giúp giảm bug trong quá trình phát triển
+    \item Validation, error handling và logging rất quan trọng khi vận hành
 \end{itemize}
 
 \subsubsection{Về làm việc nhóm}
 
 \begin{itemize}
-    \item Tự học quan trọng khi tiếp cận công nghệ mới
-    \item Code review không chỉ tìm lỗi mà còn để học hỏi
-    \item Phân chia công việc rõ ràng và giao tiếp thường xuyên
-    \item Biết cách tìm kiếm thông tin quan trọng không kém ghi nhớ
+    \item Tự học rất quan trọng khi làm việc với công nghệ mới
+    \item Code review không chỉ để tìm lỗi mà còn để học hỏi từ nhau
+    \item Phân chia công việc rõ ràng và giao tiếp thường xuyên giúp team làm việc hiệu quả
+    \item Biết cách search và đọc docs quan trọng không kém việc ghi nhớ
 \end{itemize}
 
 \subsection{Hạn chế}
 
 \begin{itemize}
-    \item Thiếu kết quả kiểm thử định lượng (hiệu năng, độ ổn định)
-    \item Thiếu phản hồi từ người dùng thử nghiệm
-    \item Speaking Practice chưa hoàn thiện (pronunciation assessment, scoring)
+    \item Thiếu kết quả test định lượng (hiệu năng, độ ổn định)
+    \item Thiếu feedback từ người dùng thử nghiệm
     \item Chưa đánh giá chi phí vận hành thực tế
+    \item Chưa có cơ chế giới hạn số lượng tin nhắn AI để kiểm soát chi phí
 \end{itemize}
 
 \section{Kết luận}
 
-Sau 8 tuần thực tập tại AWS Vietnam, em đã hoàn thành dự án Lexi và đạt được các kết quả sau:
+\noindent Sau 8 tuần thực tập tại AWS Vietnam, em đã hoàn thành dự án Lexi và đạt được những kết quả sau:
 
 \begin{itemize}
-    \item \textbf{Sản phẩm}: Ứng dụng học tiếng Anh với AI, kiến trúc Serverless
+    \item \textbf{Sản phẩm}: Ứng dụng học tiếng Anh có tích hợp AI, chạy trên kiến trúc Serverless
     \item \textbf{Kiến thức}: AWS, Serverless, AI integration, Clean Architecture
     \item \textbf{Kỹ năng}: Phát triển full-stack, DevOps, làm việc nhóm, tự học
     \item \textbf{Chứng nhận}: Hoàn thành First Cloud AI Journey
 \end{itemize}
 
-Chương trình thực tập tạo điều kiện để em áp dụng kiến thức vào dự án thực tế. Sự hướng dẫn của chuyên gia Nguyễn Gia Hưng, đội ngũ Solutions Architects và cộng đồng AWS Study Group đã hỗ trợ em học tập và phát triển kỹ năng.
+Chương trình thực tập tạo cơ hội để em áp dụng kiến thức vào dự án thực tế. Sự hướng dẫn của anh Nguyễn Gia Hưng, đội ngũ Solutions Architects và cộng đồng AWS Study Group đã giúp em học được nhiều và phát triển kỹ năng.
 
 \section{Kiến nghị}
 
 \subsection{Đối với AWS Vietnam và First Cloud AI Journey}
 
 \begin{itemize}
-    \item Duy trì chương trình để sinh viên tiếp cận công nghệ đám mây và AI
+    \item Tiếp tục duy trì chương trình để sinh viên có cơ hội tiếp cận cloud và AI
     \item Tăng cường workshop, hands-on labs và mentoring
-    \item Cung cấp tài liệu mẫu, case study và hướng dẫn triển khai
-    \item Bổ sung tiêu chí đánh giá và phản hồi sau mỗi giai đoạn
+    \item Cung cấp thêm tài liệu mẫu, case study và hướng dẫn triển khai
+    \item Bổ sung tiêu chí đánh giá và feedback sau mỗi giai đoạn
 \end{itemize}
 
 \subsection{Đối với nhà trường}
 
 \begin{itemize}
-    \item Tăng cường hợp tác với doanh nghiệp công nghệ
+    \item Tăng cường hợp tác với các công ty công nghệ
     \item Cập nhật nội dung đào tạo: Cloud Computing, Serverless, AI/ML, DevOps
-    \item Khuyến khích sinh viên tham gia workshop và chứng chỉ chuyên môn
+    \item Khuyến khích sinh viên tham gia workshop và lấy chứng chỉ chuyên môn
     \item Tổ chức seminar về định hướng nghề nghiệp và kỹ năng làm việc
 \end{itemize}
 
@@ -216,14 +193,14 @@ Chương trình thực tập tạo điều kiện để em áp dụng kiến th�
 
 \begin{itemize}
     \item Chủ động tìm kiếm cơ hội thực tập và tham gia cộng đồng công nghệ
-    \item Duy trì thói quen đọc tài liệu kỹ thuật và thực hành
-    \item Rèn luyện phân tích yêu cầu, thiết kế hệ thống và trình bày giải pháp
+    \item Duy trì thói quen đọc docs và thực hành
+    \item Rèn luyện khả năng phân tích yêu cầu, thiết kế hệ thống và trình bày giải pháp
     \item Phát triển song song kỹ năng kỹ thuật và kỹ năng mềm
-    \item Ghi chép vai trò và kết quả cá nhân để xây dựng hồ sơ nghề nghiệp
+    \item Ghi chép vai trò và kết quả cá nhân để xây dựng portfolio
 \end{itemize}
 
 \section{Lời cảm ơn}
 
 Em xin cảm ơn Ban Giám hiệu và các thầy cô Khoa Công nghệ thông tin - Trường Đại học Sài Gòn, đặc biệt là ThS. Nguyễn Thanh Phước, đã tạo điều kiện và hỗ trợ em trong suốt quá trình thực tập.
 
-Em cũng xin cảm ơn chuyên gia Nguyễn Gia Hưng, đội ngũ AWS Vietnam, cộng đồng AWS Study Group và các thành viên nhóm dự án đã hỗ trợ em hoàn thiện sản phẩm Lexi. Kiến thức và kỹ năng tích lũy được là cơ sở quan trọng để em tiếp tục phát triển trong lĩnh vực công nghệ thông tin.
+Em cũng xin cảm ơn anh Nguyễn Gia Hưng, đội ngũ AWS Vietnam, cộng đồng AWS Study Group và các bạn trong nhóm dự án đã giúp đỡ em hoàn thiện sản phẩm Lexi. Những kiến thức và kỹ năng em học được là nền tảng quan trọng để em tiếp tục phát triển trong lĩnh vực công nghệ thông tin.

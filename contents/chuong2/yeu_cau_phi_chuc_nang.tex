@@ -1,37 +1,36 @@
 \section{Yêu cầu phi chức năng}
 
+Ngoài các chức năng chính, nhóm em cũng chú ý đến một số yêu cầu phi chức năng:
+
 \subsection{Hiệu năng}
 
-Hệ thống cần hướng tới thời gian phản hồi phù hợp cho các thao tác thông thường, hỗ trợ nhiều người dùng truy cập đồng thời và có khả năng mở rộng theo nhu cầu thực tế. Kiến trúc Serverless với AWS Lambda và Amazon DynamoDB được lựa chọn nhằm hỗ trợ khả năng mở rộng linh hoạt trong phạm vi triển khai dự án.
+Nhóm em hướng đến thời gian phản hồi dưới 2 giây cho các thao tác thông thường. Với AI response, em dùng streaming để người dùng thấy kết quả ngay thay vì phải đợi lâu.
 
-\subsection{Độ tin cậy}
-
-Hệ thống cần được thiết kế theo hướng ổn định, có khả năng chịu lỗi và giảm thiểu gián đoạn dịch vụ. Các cơ chế như triển khai đa vùng khả dụng, tự động thử lại, sao lưu dữ liệu và khôi phục theo thời điểm cần được xem xét tùy theo phạm vi triển khai thực tế.
+Kiến trúc Serverless giúp hệ thống tự động scale khi có nhiều người dùng mà không cần cấu hình thêm nhiều.
 
 \subsection{Bảo mật}
 
-Hệ thống cần đảm bảo bảo mật thông tin người dùng thông qua:
+\noindent Em học được cách bảo mật cơ bản:
 
 \begin{itemize}
-    \item Xác thực người dùng với Amazon Cognito và JWT tokens
-    \item Mã hóa dữ liệu khi truyền tải và lưu trữ
-    \item Phân quyền truy cập dựa trên vai trò
-    \item Rate limiting và kiểm tra dữ liệu đầu vào để hạn chế các cuộc tấn công
-    \item Tuân thủ các quy định về bảo vệ dữ liệu cá nhân; phạm vi tuân thủ cụ thể: \textbf{[CẦN BỔ SUNG]}
+    \item Dùng Cognito để xác thực, không tự viết authentication
+    \item Mọi API đều kiểm tra JWT token trước khi xử lý
+    \item Dữ liệu truyền qua HTTPS
+    \item Validate input để tránh injection attacks
 \end{itemize}
 
-\subsection{Khả năng sử dụng}
+\subsection{Khả năng bảo trì}
 
-Giao diện người dùng được thiết kế theo hướng responsive, phù hợp với các kích thước màn hình phổ biến. Hệ thống cần cung cấp trải nghiệm trực quan thông qua thông báo lỗi rõ ràng, trạng thái tải dữ liệu dễ nhận biết và ngôn ngữ phù hợp với người dùng mục tiêu.
+\noindent Nhóm em áp dụng Clean Architecture để code dễ bảo trì hơn:
 
-\subsection{Khả năng bảo trì và mở rộng}
-
-Hệ thống được xây dựng theo Clean Architecture với nguyên tắc separation of concerns, qua đó hỗ trợ khả năng bảo trì và mở rộng. Mã nguồn sử dụng type safety thông qua TypeScript và Python type hints; tài liệu kỹ thuật, log, metric và tracing cần được duy trì để phục vụ quá trình vận hành và cải tiến hệ thống.
-
-\subsection{Khả năng triển khai}
-
-Toàn bộ infrastructure được quản lý bằng AWS SAM templates, cho phép triển khai nhất quán giữa các môi trường. CI/CD pipeline với GitHub Actions hỗ trợ tự động hóa quy trình kiểm thử và triển khai, từ đó giảm thao tác thủ công trong quá trình phát triển.
+\begin{itemize}
+    \item Tách biệt logic nghiệp vụ và hạ tầng
+    \item Dùng TypeScript để có type safety, giảm lỗi
+    \item Viết code có cấu trúc rõ ràng, dễ đọc
+\end{itemize}
 
 \subsection{Chi phí}
 
-Kiến trúc Serverless với mô hình pay-per-use giúp kiểm soát chi phí tốt hơn trong giai đoạn đầu của dự án. Hệ thống cần có cơ chế giám sát và cảnh báo để theo dõi mức sử dụng tài nguyên và hỗ trợ kiểm soát chi phí.
+Serverless giúp kiểm soát chi phí tốt vì chỉ trả tiền khi có request. Trong giai đoạn phát triển, chi phí cũng thấp vì lượng traffic còn ít.
+
+Tuy nhiên, nhóm chưa có cơ chế giới hạn số lượng tin nhắn AI để kiểm soát chi phí khi có nhiều người dùng.

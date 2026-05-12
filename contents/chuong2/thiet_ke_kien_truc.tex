@@ -1,287 +1,156 @@
-\section{Phân tích và thiết kế kiến trúc phần mềm}
+\section{Kiến trúc hệ thống}
 
-\subsection{Tổng quan kiến trúc}
+\subsection{Tổng quan}
 
-Lexi được xây dựng theo kiến trúc Serverless trên AWS, kết hợp các nguyên tắc của Clean Architecture nhằm hỗ trợ khả năng bảo trì và kiểm thử. Kiến trúc tổng thể gồm ba phần chính: frontend với Next.js, backend với AWS Lambda được tổ chức theo Clean Architecture và lớp dữ liệu với Amazon DynamoDB.
+\noindent Lexi được xây dựng theo kiến trúc Serverless trên AWS. Hệ thống gồm 3 phần chính:
+
+\begin{itemize}
+    \item \textbf{Frontend}: Next.js chạy trên AWS Amplify
+    \item \textbf{Backend}: Lambda functions xử lý logic
+    \item \textbf{Database}: DynamoDB lưu dữ liệu
+\end{itemize}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{assets/lexi-architecture.jpeg}
-    \caption{Kiến trúc tổng thể của hệ thống Lexi}
+    \caption{Kiến trúc tổng thể của Lexi}
     \label{fig:lexi-architecture}
 \end{figure}
 
-Như minh họa trong Hình \ref{fig:lexi-architecture}, kiến trúc Lexi được thiết kế theo mô hình event-driven Serverless. Người dùng tương tác với frontend Next.js; các request được định tuyến qua Amazon API Gateway đến các AWS Lambda function. Các Lambda function xử lý logic nghiệp vụ, đồng thời tương tác với Amazon DynamoDB để lưu trữ dữ liệu, Amazon Bedrock để cung cấp năng lực trí tuệ nhân tạo và Amazon Cognito để xác thực người dùng.
+Luồng hoạt động: Người dùng truy cập frontend → Frontend gọi API Gateway → API Gateway trigger Lambda → Lambda xử lý và gọi DynamoDB hoặc Bedrock → Trả kết quả về frontend.
 
-\subsection{Kiến trúc Frontend}
+\subsection{Clean Architecture}
 
-Frontend được xây dựng với Next.js 14 App Router, tận dụng React Server Components nhằm tối ưu hiệu năng tải trang. Cấu trúc frontend được tổ chức theo feature-based architecture để phân tách mã nguồn theo từng nhóm chức năng.
-
-\noindent Cấu trúc thư mục:
-
-\begin{itemize}
-    \item \texttt{app/}: các trang và layout theo Next.js App Router
-    \item \texttt{components/}: các UI component có thể tái sử dụng từ Shadcn/ui
-    \item \texttt{features/}: component và logic gắn với từng chức năng cụ thể
-    \item \texttt{lib/}: tiện ích, API client và định nghĩa kiểu dữ liệu
-    \item \texttt{hooks/}: các React hook tùy chỉnh
-    \item \texttt{stores/}: quản lý trạng thái với Zustand
-\end{itemize}
-
-\noindent Quản lý trạng thái:
-
-\begin{itemize}
-    \item Zustand cho trạng thái toàn cục như hồ sơ người dùng và trạng thái xác thực
-    \item React Query cho server state, chẳng hạn như cache dữ liệu API và cơ chế refetching
-    \item React Context cho theme và localization
-\end{itemize}
-
-\subsection{Kiến trúc Backend với Clean Architecture}
-
-Backend áp dụng Clean Architecture với bốn lớp rõ ràng, hướng đến separation of concerns và dependency inversion.
+Nhóm em áp dụng Clean Architecture để code dễ bảo trì hơn. Clean Architecture chia code thành 4 lớp:
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{assets/clean_arch_layers.png}
-    \caption{Bốn lớp của Clean Architecture trong backend Lexi}
+    \caption{Bốn lớp của Clean Architecture}
     \label{fig:clean-arch-layers}
 \end{figure}
 
 \subsubsection{Domain Layer}
 
-Domain layer chứa logic nghiệp vụ cốt lõi, không phụ thuộc vào framework hoặc hạ tầng cụ thể.
+Chứa logic nghiệp vụ cốt lõi, không phụ thuộc vào AWS hay một database cụ thể.
 
-\noindent Entities:
-
-\begin{itemize}
-    \item \texttt{Flashcard}: entity với các thuộc tính front, back, ease\_factor, interval và logic kiểm tra dữ liệu
-    \item \texttt{Vocabulary}: entity với word, definition, examples và pronunciation
-    \item \texttt{SpeakingSession}: entity quản lý trạng thái hội thoại và lịch sử lượt trao đổi
-    \item \texttt{UserProfile}: entity lưu learning preferences và thông tin theo dõi tiến độ học tập
-\end{itemize}
-
-\noindent Domain Services:
-
-\begin{itemize}
-    \item \texttt{SRSEngine}: hiện thực thuật toán SM-2 cho spaced repetition
-    \item \texttt{SpeakingPerformanceScorer}: tính điểm phần thực hành speaking
-    \item \texttt{ConversationOrchestrator}: điều phối hội thoại nhiều lượt
-    \item \texttt{PromptBuilder}: xây dựng prompt cho các mô hình AI
-\end{itemize}
+Ví dụ: `SRSEngine` implement thuật toán SM-2 để tính ngày ôn tập tiếp theo. Code này không biết gì về DynamoDB hay Lambda, chỉ tập trung vào logic tính toán.
 
 \subsubsection{Application Layer}
 
-Application layer chứa các use case và định nghĩa interface cho các phụ thuộc bên ngoài.
+\noindent Chứa các use case. Ví dụ: `ReviewFlashcardUseCase` xử lý logic khi người dùng ôn tập flashcard:
 
-\noindent Use Cases:
-
-\begin{itemize}
-    \item \texttt{CreateFlashcardUseCase}: tạo flashcard mới
-    \item \texttt{ReviewFlashcardUseCase}: ôn tập flashcard với spaced repetition
-    \item \texttt{StartSessionUseCase}: bắt đầu speaking session
-    \item \texttt{ProcessUserTurnUseCase}: xử lý input của người dùng trong hội thoại
-\end{itemize}
-
-\noindent Repository Interfaces:
-
-\begin{itemize}
-    \item \texttt{FlashCardRepository}: interface cho truy cập dữ liệu flashcard
-    \item \texttt{SessionRepository}: interface cho lưu trữ session
-    \item \texttt{UserProfileRepository}: interface cho các thao tác với hồ sơ người dùng
-\end{itemize}
+\begin{enumerate}
+    \item Lấy flashcard từ database
+    \item Gọi `SRSEngine` để tính ngày ôn tập tiếp theo
+    \item Lưu flashcard đã được cập nhật vào database
+\end{enumerate}
 
 \subsubsection{Infrastructure Layer}
 
-Infrastructure layer hiện thực các interface từ Application layer bằng các công nghệ cụ thể.
+Implement các interface từ Application layer bằng công nghệ cụ thể. Ví dụ: `DynamoFlashcardRepo` implement cách lưu flashcard vào DynamoDB.
 
-\noindent Repository Implementations:
-
-\begin{itemize}
-    \item \texttt{DynamoFlashcardRepo}: hiện thực \texttt{FlashCardRepository} với DynamoDB
-    \item \texttt{DynamoSessionRepo}: hiện thực \texttt{SessionRepository} với DynamoDB
-    \item \texttt{DynamoUserRepo}: hiện thực \texttt{UserProfileRepository} với DynamoDB
-\end{itemize}
-
-\noindent Service Implementations:
-
-\begin{itemize}
-    \item \texttt{BedrockScorerAdapter}: hiện thực \texttt{LLMScoringService} với Amazon Bedrock
-    \item \texttt{AWSTranslateService}: hiện thực \texttt{TranslationService} với Amazon Translate
-    \item \texttt{CacheService}: cơ chế cache dựa trên Redis cho phản hồi AI
-\end{itemize}
+Nếu sau này muốn đổi sang MongoDB, chỉ cần viết `MongoFlashcardRepo` mà không cần sửa Domain và Application layer.
 
 \subsubsection{Interfaces Layer}
 
-Interfaces layer xử lý HTTP request/response và WebSocket connection.
+Xử lý HTTP request/response. Ví dụ: `FlashcardController` nhận request từ API Gateway, gọi use case, rồi trả response.
 
-\noindent Controllers:
+\subsection{DynamoDB Single-Table Design}
 
-\begin{itemize}
-    \item \texttt{FlashcardController}: xử lý các thao tác với flashcard
-    \item \texttt{SessionController}: xử lý vòng đời của speaking session
-    \item \texttt{VocabularyController}: xử lý dịch thuật và tra cứu từ vựng
-\end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{assets/clean_arch_structure.png}
-    \caption{Cấu trúc thư mục theo Clean Architecture}
-    \label{fig:clean-arch-structure}
-\end{figure}
-
-\subsection{Kiến trúc dữ liệu}
-
-\subsubsection{DynamoDB Single-Table Design}
-
-Lexi áp dụng single-table design pattern để lưu trữ các entity trong một bảng DynamoDB duy nhất. Thiết kế này hướng đến việc tối ưu hiệu năng truy vấn và chi phí vận hành.
+Em học được cách thiết kế DynamoDB khác hoàn toàn với SQL. Thay vì có nhiều bảng, em lưu tất cả entity trong một bảng duy nhất.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{assets/dynamodb_single_table_schema.png}
-    \caption{Single-table design schema trong DynamoDB}
+    \caption{Single-table design trong DynamoDB}
     \label{fig:dynamodb-single-table}
 \end{figure}
 
-\noindent Thiết kế khóa:
+\noindent Ví dụ thiết kế key:
 
 \begin{itemize}
-    \item Partition Key: phân phối dữ liệu, định dạng ENTITY\#<id>
-    \item Sort Key: hỗ trợ truy vấn hiệu quả, định dạng METADATA\#<type>
-    \item Global Secondary Indexes: hỗ trợ các access pattern phụ
+    \item User profile: PK = USER\#123, SK = PROFILE
+    \item Flashcard: PK = USER\#123, SK = CARD\#456
+    \item Deck: PK = USER\#123, SK = DECK\#789
 \end{itemize}
 
-\noindent Các access pattern chính:
+Với thiết kế này, em có thể query tất cả flashcard của một user bằng một query duy nhất.
 
-\begin{itemize}
-    \item Lấy hồ sơ người dùng: PK = USER\#<userId>, SK = PROFILE
-    \item Liệt kê flashcard của người dùng: PK = USER\#<userId>, SK begins\_with CARD\#
-    \item Lấy flashcard theo bộ thẻ: GSI với PK = DECK\#<deckId>
-    \item Lấy flashcard đến hạn ôn tập: GSI với next\_review\_date nhỏ hơn hoặc bằng ngày hiện tại
-\end{itemize}
+\subsection{Tích hợp AI với Bedrock}
 
-\subsection{Kiến trúc tích hợp trí tuệ nhân tạo}
-
-\subsubsection{Amazon Bedrock Integration}
-
-Lexi tích hợp Amazon Bedrock cho các chức năng AI Tutor và Speaking Performance Scoring.
-
-\noindent Lựa chọn mô hình:
-
-\begin{itemize}
-    \item Claude 3 Haiku cho AI Tutor conversations, nhằm cân bằng giữa hiệu năng và chi phí
-    \item Claude 3 Sonnet cho speaking performance scoring, nhằm hỗ trợ đánh giá chi tiết hơn
-\end{itemize}
-
-\noindent Quy trình prompt engineering:
+\noindent AI Tutor hoạt động như sau:
 
 \begin{enumerate}
-    \item Xây dựng system instructions với định nghĩa vai trò
-    \item Bổ sung ngữ cảnh người dùng: level, learning goals và conversation history
-    \item Định dạng input của người dùng theo cấu trúc phù hợp
-    \item Gọi Bedrock API với streaming enabled
-    \item Phân tích và kiểm tra phản hồi của AI
-    \item Lưu conversation history để duy trì ngữ cảnh
+    \item Người dùng gửi câu hỏi
+    \item Lambda xây dựng prompt:
+    \begin{itemize}
+        \item System instructions: "You are an English tutor..."
+        \item User context: trình độ, mục tiêu học
+        \item Conversation history: các tin nhắn trước đó
+        \item User message: câu hỏi hiện tại
+    \end{itemize}
+    \item Gọi Bedrock API với Claude 3 Haiku
+    \item Stream response về frontend
+    \item Lưu conversation history vào DynamoDB
 \end{enumerate}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{assets/clean_arch_orchestration.png}
-    \caption{Orchestration flow trong Clean Architecture}
-    \label{fig:clean-arch-orchestration}
-\end{figure}
+Em học được rằng prompt engineering rất quan trọng. Prompt tốt giúp AI trả lời đúng hơn.
 
-\subsection{Kiến trúc bảo mật}
-
-\subsubsection{Luồng xác thực}
+\subsection{Bảo mật}
 
 \noindent Luồng xác thực:
 
 \begin{enumerate}
     \item Người dùng đăng nhập qua Cognito
-    \item Cognito trả về JWT tokens, bao gồm ID token, access token và refresh token
-    \item Frontend lưu tokens vào local storage theo cấu hình triển khai
-    \item Mỗi API request gắn ID token vào Authorization header
-    \item API Gateway kiểm tra token với Cognito
-    \item Lambda function trích xuất user ID từ token claims
+    \item Cognito trả về JWT token
+    \item Frontend lưu token vào localStorage
+    \item Mỗi API request gửi kèm token trong header
+    \item API Gateway verify token với Cognito
+    \item Lambda extract user ID từ token
 \end{enumerate}
 
-\subsubsection{Authorization}
+Lambda function luôn kiểm tra quyền sở hữu. Ví dụ: khi user A muốn xóa flashcard, Lambda sẽ kiểm tra flashcard đó có thuộc về user A hay không.
 
-\noindent Phân quyền:
+\subsection{Deploy với SAM}
+
+\noindent Nhóm em dùng AWS SAM để define infrastructure bằng code. File `template.yaml` define:
 
 \begin{itemize}
-    \item Role-based access control với user và admin roles
-    \item Resource-level permissions: người dùng chỉ truy cập dữ liệu thuộc quyền sở hữu của mình
-    \item Lambda function kiểm tra quyền sở hữu trước khi thực hiện thao tác
+    \item Lambda functions
+    \item API Gateway endpoints
+    \item DynamoDB table
+    \item Cognito User Pool
+    \item IAM roles và permissions
 \end{itemize}
 
-\subsection{Kiến trúc triển khai}
+Khi cần deploy, chỉ cần chạy:
 
-\subsubsection{Infrastructure as Code}
+\begin{verbatim}
+sam build
+sam deploy
+\end{verbatim}
 
-Toàn bộ infrastructure được định nghĩa trong AWS SAM templates:
+SAM tự động tạo hoặc cập nhật tất cả resource trên AWS.
+
+\subsection{Monitoring với CloudWatch}
+
+\noindent Nhóm em dùng CloudWatch để monitor hệ thống:
 
 \begin{itemize}
-    \item \texttt{template.yaml}: template chính định nghĩa các resource
-    \item \texttt{samconfig.toml}: cấu hình triển khai cho các environment
-    \item Environment-specific parameters: tham số riêng cho từng môi trường; danh sách môi trường triển khai thực tế: \textbf{[CẦN BỔ SUNG]}
+    \item \textbf{Logs}: Mỗi Lambda function ghi log vào CloudWatch. Khi có bug, em vào CloudWatch xem log để debug.
+
+    \item \textbf{Metrics}: CloudWatch tự động thu thập metrics như số lượng request, thời gian xử lý và số lỗi.
+
+    \item \textbf{Alarms}: Nhóm thiết lập alarm để nhận thông báo khi có lỗi hoặc hiệu năng chậm (nếu có).
 \end{itemize}
 
-\subsubsection{CI/CD Pipeline}
-
-\noindent Quy trình CI/CD:
-
-\begin{enumerate}
-    \item Developer đẩy mã nguồn lên GitHub
-    \item GitHub Actions kích hoạt workflow
-    \item Chạy kiểm thử: unit tests, integration tests và linting
-    \item SAM build: đóng gói Lambda code và dependencies
-    \item SAM deploy: triển khai lên AWS thông qua CloudFormation
-    \item Chạy smoke tests để kiểm tra kết quả triển khai
-    \item Gửi thông báo qua Slack hoặc email; kênh thông báo thực tế: \textbf{[CẦN BỔ SUNG]}
-\end{enumerate}
-
-\subsection{Giám sát và Observability}
-
-\subsubsection{Logging}
-
-\noindent Hệ thống logging:
+\subsection{Những khó khăn em gặp}
 
 \begin{itemize}
-    \item CloudWatch Logs: các Lambda function ghi log vào CloudWatch
-    \item Structured logging: định dạng JSON với correlation IDs
-    \item Log levels: DEBUG, INFO, WARNING, ERROR
-    \item Log retention: thời gian lưu log theo cấu hình triển khai; giá trị cụ thể: \textbf{[CẦN BỔ SUNG]}
-\end{itemize}
+    \item \textbf{Clean Architecture trong Lambda}: Lambda function phải nhỏ gọn để cold start nhanh, nhưng Clean Architecture lại có nhiều lớp. Em phải cân bằng giữa separation of concerns và performance.
 
-\subsubsection{Metrics}
+    \item \textbf{DynamoDB access patterns}: Ban đầu em không xác định rõ access patterns, dẫn đến thiết kế schema sai. Em phải refactor lại.
 
-\noindent Các metrics được thu thập:
-
-\begin{itemize}
-    \item Lambda metrics: invocation count, duration, errors, throttles
-    \item DynamoDB metrics: read/write capacity, throttled requests
-    \item API Gateway metrics: request count, latency, 4xx/5xx errors
-    \item Custom metrics: flashcard review count, AI usage, session duration
-\end{itemize}
-
-\subsubsection{Alarms}
-
-\noindent Cảnh báo:
-
-\begin{itemize}
-    \item Tỷ lệ lỗi vượt ngưỡng cấu hình: kích hoạt alarm và gửi thông báo; ngưỡng cụ thể: \textbf{[CẦN BỔ SUNG]}
-    \item Độ trễ vượt ngưỡng cấu hình: cần kiểm tra các vấn đề về hiệu năng; ngưỡng cụ thể: \textbf{[CẦN BỔ SUNG]}
-    \item DynamoDB throttling: điều chỉnh capacity hoặc tối ưu truy vấn
-    \item Chi phí vượt ngưỡng ngân sách: rà soát usage patterns; ngưỡng cụ thể: \textbf{[CẦN BỔ SUNG]}
-\end{itemize}
-
-\subsubsection{Distributed Tracing}
-
-\noindent Tracing phân tán:
-
-\begin{itemize}
-    \item AWS X-Ray trace request qua các service
-    \item Service map trực quan hóa dependencies và bottlenecks
-    \item Trace analysis hỗ trợ xác định thao tác chậm và lỗi phát sinh
+    \item \textbf{Streaming response}: Xử lý streaming từ Bedrock phức tạp hơn em nghĩ. Em phải đọc docs kỹ và thử nghiệm nhiều lần.
 \end{itemize}
