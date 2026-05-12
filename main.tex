@@ -1,58 +1,270 @@
 \RequirePackage{fix-cm}
-\documentclass[a4paper]{report}
+\documentclass[a4paper,12pt]{report}
+
+% ============================================================================
+% ENCODING & FONTS
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage{fontspec}
-\setmainfont{Times New Roman}
-\usepackage[fontsize=13pt]{scrextend} % Ép font size về 13pt chuẩn
+\setmainfont[
+  ItalicFont = Times New Roman Italic,
+  BoldFont = Times New Roman Bold,
+  BoldItalicFont = Times New Roman Bold Italic
+]{Times New Roman}
+
+% ============================================================================
+% LANGUAGE & LOCALIZATION
+% ============================================================================
 \usepackage{babel}
 \babelprovide[import, main]{vietnamese}
-\usepackage[left=3.5cm, right=2.0cm, top=2.0cm, bottom=2.0cm]{geometry} 
+
+% ============================================================================
+% PAGE LAYOUT
+% ============================================================================
+\usepackage[left=3.5cm, right=2.0cm, top=2.0cm, bottom=2.0cm]{geometry}
 \usepackage{setspace}
 \onehalfspacing
-\usepackage{indentfirst} 
+\usepackage{indentfirst}
 \setlength{\parindent}{1.27cm}
-\usepackage{graphicx}
-\usepackage{hyperref} 
-\usepackage{bookmark}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{tikz} 
+\setlength{\parskip}{0pt}
+
+% ============================================================================
+% TYPOGRAPHY & SPACING
+% ============================================================================
+\usepackage[fontsize=13pt]{scrextend}
 \usepackage{microtype}
 \setlength{\emergencystretch}{5em}
+\sloppy
+
+% ============================================================================
+% LISTS CONFIGURATION (enumitem)
+% ============================================================================
+\usepackage{enumitem}
+
+% Cấu hình chung cho itemize (bullet list)
+\setlist[itemize]{
+    label=--,              % Dùng dấu gạch ngang thay vì bullet
+    leftmargin=1.27cm,     % Khớp với \parindent (1.27cm = 1.8em)
+    itemsep=3pt,           % Khoảng cách giữa các items
+    parsep=0pt,            % Khoảng cách giữa paragraphs trong item
+    topsep=6pt,            % Khoảng cách trước list
+    partopsep=0pt          % Khoảng cách thêm khi list bắt đầu paragraph mới
+}
+
+% Cấu hình chung cho enumerate (numbered list)
+\setlist[enumerate]{
+    leftmargin=1.27cm,     % Khớp với \parindent
+    itemsep=3pt,
+    parsep=0pt,
+    topsep=6pt,
+    partopsep=0pt
+}
+
+% ============================================================================
+% GRAPHICS & COLORS
+% ============================================================================
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
 \usetikzlibrary{calc, positioning}
 
-\makeatletter
-% Chỉnh tiêu đề Chương (H1)
-\def\@makechapterhead#1{%
-  \vspace*{20\p@}%
-  {\parindent \z@ \centering \normalfont
-    \ifnum \c@secnumdepth >\m@ne
-        \large\bfseries \MakeUppercase{\@chapapp}\space \thechapter
-        \par\nobreak
-        \vskip 10\p@
-    \fi
-    \interlinepenalty\@M
-    \Large \bfseries \MakeUppercase{#1}\par\nobreak
-    \vskip 40\p@
-  }}
+% ============================================================================
+% TABLES
+% ============================================================================
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
 
-% Chỉnh tiêu đề Mục cấp 1 (\section) về 13pt đậm
-\renewcommand\section{\@startsection {section}{1}{\z@}%
-                                   {-3.5ex \@plus -1ex \@minus -.2ex}%
-                                   {2.3ex \@plus.2ex}%
-                                   {\normalfont\fontsize{13pt}{15.6pt}\bfseries}}
+% ============================================================================
+% FLOATS & CAPTIONS
+% ============================================================================
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
 
-% Chỉnh tiêu đề Mục cấp 2 (\subsection) về 13pt đậm
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                     {1.5ex \@plus .2ex}%
-                                     {\normalfont\fontsize{13pt}{15.6pt}\bfseries}}
+% ============================================================================
+% CODE LISTINGS
+% ============================================================================
+\usepackage{listings}
 
-% Chỉnh tiêu đề Mục cấp 3 (\subsubsection) về 13pt đậm
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
-                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                     {1.5ex \@plus .2ex}%
-                                     {\normalfont\fontsize{13pt}{15.6pt}\bfseries}}
-\makeatother
+% ============================================================================
+% CROSS-REFERENCES & HYPERLINKS
+% ============================================================================
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ============================================================================
+% TABLE OF CONTENTS CUSTOMIZATION
+% ============================================================================
+% Thêm chữ "CHƯƠNG" vào mục lục với titletoc package
+\usepackage{titletoc}
+
+% Cấu hình cho chapter entries trong TOC
+\titlecontents{chapter}
+  [6em]                                    % left margin cho numbered chapters
+  {\addvspace{1em}\bfseries}               % spacing trước entry + font bold
+  {\contentslabel[\MakeUppercase{\chaptername}\ \thecontentslabel.]{6em}}  
+  % ↑ Numbered chapters: "CHƯƠNG 1." với width 6em
+  {\hspace*{-6em}}                                       
+  % ↑ Unnumbered chapters: dùng negative margin để căn về lề trái
+  {\titlerule*[1pc]{.}\contentspage}       % dots leader + page number
+
+% ============================================================================
+% MATHEMATICS
+% ============================================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ============================================================================
+% HEADERS & FOOTERS
+% ============================================================================
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{titlesec}
+
+% Cấu hình fancyhdr cho header/footer
+\setlength{\headheight}{16.33432pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{}
+\renewcommand{\headrulewidth}{0.5pt}
+
+% Cấu hình caption
+\captionsetup[figure]{labelsep=period, font=small, name=Hình}
+\captionsetup[table]{labelsep=period, font=small, name=Bảng}
+
+% Cấu hình listings cho code
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakatwhitespace=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    language=Python
+}
+
+% Định nghĩa ngôn ngữ TypeScript
+\lstdefinelanguage{TypeScript}{
+  keywords={typeof, new, true, false, catch, function, return, null, catch, switch, var, if, in, while, do, else, case, break, const, let, async, await, import, export, from, as, type, interface, class, extends, implements, private, public, protected, readonly, abstract, namespace, module, declare, get, set, string, number, boolean, any, void, never, unknown, object, array, Promise, React, useState, useEffect, useContext, useReducer, useCallback, useMemo, useRef},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={class, export, boolean, throw, implements, import, this},
+  ndkeywordstyle=\color{darkgray}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=false,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+% Định nghĩa ngôn ngữ YAML
+\lstdefinelanguage{YAML}{
+  keywords={true, false, null, y, n},
+  keywordstyle=\color{blue}\bfseries,
+  sensitive=false,
+  comment=[l]{\#},
+  morestring=[b]',
+  morestring=[b]",
+  morecomment=[s]{/*}{*/},
+  literate =  {---}{{\ProcessThreeDashes}}3
+    {>}{{\textcolor{red}\textgreater}}1
+    {|}{{\textcolor{red}\textbar}}1
+    {\ -\ }{{\mdseries\ -\ }}3,
+}
+
+% Định nghĩa ngôn ngữ JavaScript (dùng chung cho TypeScript)
+\lstdefinelanguage{JavaScript}{
+  keywords={typeof, new, true, false, catch, function, return, null, catch, switch, var, if, in, while, do, else, case, break},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={class, export, boolean, throw, implements, import, this},
+  ndkeywordstyle=\color{darkgray}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=false,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]"
+}
+
+% ===== CẤU HÌNH BẢNG =====
+% Cho phép bảng mở rộng toàn bộ độ rộng trang
+% (Removed \LTpost and \LTpre - not needed for tabularx)
+
+% Macro để tạo bảng full width
+\newcommand{\fullwidthtable}[1]{%
+    \begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}
+    #1
+    \end{table}
+}
+
+% ===== CẤU HÌNH TITLESEC =====
+% Cho phép numbering đến level 3 (subsubsection)
+\setcounter{secnumdepth}{3}
+
+% Định dạng số chapter, section, subsubsection
+\renewcommand\thechapter{\arabic{chapter}}
+\renewcommand\thesection{\arabic{chapter}.\arabic{section}}
+\renewcommand\thesubsection{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\renewcommand\thesubsubsection{\arabic{chapter}.\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+
+% ===== CHAPTER (Chương) =====
+% Căn giữa, in hoa, in đậm, 13pt, viết trên 1 dòng
+\titleformat{\chapter}[block]
+  {\centering\fontsize{13pt}{15.6pt}\bfseries}
+  {\MakeUppercase{CHƯƠNG}\space\thechapter.}
+  {0.5em}
+  {\MakeUppercase}
+\titlespacing{\chapter}{0pt}{12pt}{12pt}
+
+% ===== SECTION (Mục cấp 1) =====
+% Căn trái, in đậm, 13pt, khoảng cách giữa số và tiêu đề: 0.5em
+\titleformat{\section}[hang]
+  {\fontsize{13pt}{15.6pt}\bfseries}
+  {\thesection.}
+  {0.5em}
+  {}
+\titlespacing{\section}{0pt}{12pt}{6pt}
+
+% ===== SUBSECTION (Mục cấp 2) =====
+% Căn trái, in đậm in nghiêng, 13pt, khoảng cách giữa số và tiêu đề: 0.5em
+\titleformat{\subsection}[hang]
+  {\fontsize{13pt}{15.6pt}\bfseries\itshape}
+  {\thesubsection.}
+  {0.5em}
+  {}
+\titlespacing{\subsection}{0pt}{10pt}{4pt}
+
+% ===== SUBSUBSECTION (Mục cấp 3) =====
+% Căn trái, in nghiêng, 13pt, khoảng cách giữa số và tiêu đề: 0.5em
+\titleformat{\subsubsection}[hang]
+  {\fontsize{13pt}{15.6pt}\itshape}
+  {\thesubsubsection.}
+  {0.5em}
+  {}
+\titlespacing{\subsubsection}{0pt}{10pt}{4pt}
+
+% ===== PARAGRAPH (Mục cấp 4) =====
+% Căn trái, in nghiêng (không in đậm), 13pt, khoảng cách giữa số và tiêu đề: 0.5em
+\setcounter{secnumdepth}{3}
+\renewcommand{\theparagraph}{\thesubsubsection.\arabic{paragraph}}
+\titleformat{\paragraph}[hang]
+  {\fontsize{13pt}{15.6pt}\itshape}
+  {\theparagraph.}
+  {0.5em}
+  {}
+\titlespacing{\paragraph}{0pt}{8pt}{2pt}
 
 \begin{document}
 
@@ -62,22 +274,22 @@
         \draw [line width=2pt] ($(current page.north west) + (3cm,-2cm)$) rectangle ($(current page.south east) + (-1.5cm,2cm)$);
         \draw [line width=0.5pt] ($(current page.north west) + (3.1cm,-2.1cm)$) rectangle ($(current page.south east) + (-1.6cm,2.1cm)$);
     \end{tikzpicture}
-    
+
     \begin{center}
         \textbf{ỦY BAN NHÂN DÂN TP HỒ CHÍ MINH}\\
         \textbf{TRƯỜNG ĐẠI HỌC SÀI GÒN}\\
         \textbf{KHOA CÔNG NGHỆ THÔNG TIN}\\
         ---------- \textbullet{} \textbullet{} \textbullet{} ----------
-        
+
         \vspace{1.5cm}
-        \includegraphics[width=0.4\textwidth]{Logo-DH-Sai-Gon-SGU.png} 
-        
+        \includegraphics[width=0.4\textwidth]{assets/Logo-DH-Sai-Gon-SGU.png}
+
         \vspace{1cm}
         {\Large \textbf{BÁO CÁO}}
-        
+
         \vspace{0.5cm}
         {\huge \textbf{THỰC TẬP TỐT NGHIỆP}}
-        
+
         \vspace{1.5cm}
         \begin{center}
             \fontsize{12pt}{14.4pt}\selectfont
@@ -85,35 +297,41 @@
                 \textbf{Họ và tên sinh viên:} & Nguyễn Ngọc Tín \\
                 \textbf{Mã số sinh viên:} & 3121410041 \\
                 \textbf{Lớp:} & DCT1219 \\
+                \textbf{Ngành học:} & Công nghệ thông tin \\
                 \vspace{0.5cm} \\
-                \textbf{Công ty thực tập:} & FCJ Workforce Program \\
+                \textbf{Công ty thực tập:} & Công ty TNHH Amazon Web Services Viet Nam \\
+                \textbf{Chương trình:} & Workforce Bootcamp -- First Cloud AI Journey \\
+                \textbf{Vị trí thực tập:} & \textbf{[CẦN BỔ SUNG]} \\
                 \textbf{Chuyên gia hướng dẫn:} & Nguyễn Gia Hưng \\
                 \textbf{Giảng viên hướng dẫn:} & ThS. Nguyễn Thanh Phước \\
             \end{tabular}
         \end{center}
-        
+
         \vfill
-        \textbf{TP. Hồ Chí Minh, tháng 04 năm 2026}
+        \textbf{TP. Hồ Chí Minh, tháng 05 năm 2026}
     \end{center}
 \end{titlepage}
 
 % --- CÁC TRANG PHỤ TRỢ ---
 \pagenumbering{roman}
 \chapter*{Lời cảm ơn}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
 Em xin gửi lời cảm ơn chân thành đến Ban Giám hiệu và các thầy cô Khoa Công nghệ thông tin - Trường Đại học Sài Gòn đã tận tình truyền đạt kiến thức và tạo điều kiện thuận lợi cho em trong suốt quá trình học tập.
 
-Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc đến ThS. Nguyễn Thanh Phước, người đã trực tiếp hướng dẫn, tận tâm chỉ bảo và đưa ra những định hướng quý báu giúp em hoàn thành tốt báo cáo thực tập này.
+Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc đến ThS. Nguyễn Thanh Phước, người đã trực tiếp hướng dẫn, tận tâm chỉ bảo và đưa ra những định hướng quý báu giúp em hoàn thành báo cáo thực tập này.
 
-Em cũng xin gửi lời cảm ơn chân thành tới Ban quản trị cộng đồng AWS Study Group Vietnam và chương trình FCJ Workforce (First Cloud Journey), đặc biệt là chuyên gia Nguyễn Gia Hưng. Sự dẫn dắt nhiệt tình cùng môi trường thực hành thực tế tại FCJ đã giúp em không chỉ nắm vững kiến thức về điện toán đám mây mà còn tích lũy được những kinh nghiệm làm việc chuyên nghiệp vô cùng giá trị.
+Em cũng xin gửi lời cảm ơn chân thành đến Công ty TNHH Amazon Web Services Viet Nam, Ban quản trị cộng đồng AWS Study Group Vietnam và chương trình Workforce Bootcamp -- First Cloud AI Journey, đặc biệt là chuyên gia Nguyễn Gia Hưng. Sự hướng dẫn tận tình cùng môi trường thực hành của chương trình đã giúp em củng cố kiến thức về điện toán đám mây, trí tuệ nhân tạo và tích lũy thêm kinh nghiệm làm việc chuyên nghiệp.
 
-Cuối cùng, em xin cảm ơn gia đình và bạn bè đã luôn đồng hành, ủng hộ và khích lệ tinh thần để em có thể hoàn thành tốt kỳ thực tập tốt nghiệp này.
+Cuối cùng, em xin cảm ơn gia đình và bạn bè đã luôn đồng hành, ủng hộ và khích lệ tinh thần để em có thể hoàn thành kỳ thực tập tốt nghiệp này.
 \chapter*{Lời cam đoan}
-Em xin cam đoan đây là công trình nghiên cứu của riêng em...
+\addcontentsline{toc}{chapter}{Lời cam đoan}
+Em xin cam đoan báo cáo thực tập tốt nghiệp này là công trình do em tự thực hiện dưới sự hướng dẫn của ThS. Nguyễn Thanh Phước và chuyên gia Nguyễn Gia Hưng. Các số liệu, kết quả và thông tin trình bày trong báo cáo là trung thực, phản ánh đúng thực tế quá trình thực tập. Nội dung báo cáo không sao chép từ bất kỳ công trình nào khác. Nếu có sai phạm, em xin chịu hoàn toàn trách nhiệm.
 
 \tableofcontents
 \listoffigures
 \listoftables
 \include{contents/viettat}
+\include{contents/modan}
 \newpage
 \pagenumbering{arabic}
 
@@ -124,15 +342,40 @@ Em xin cam đoan đây là công trình nghiên cứu của riêng em...
 \include{contents/chuong1}
 \include{contents/chuong2}
 \include{contents/chuong3}
-\include{contents/chuong4}
-\include{contents/chuong5}
-\include{contents/nhatky}
-\include{contents/ketluan}
 
 % --- TÀI LIỆU THAM KHẢO ---
-\sloppy
+\clearpage
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \begin{thebibliography}{99}
-    \bibitem{aws_docs} Amazon Web Services, \textit{AWS Documentation}, \url{https://docs.aws.amazon.com/}.
+    \bibitem{aws_docs} Amazon Web Services, \textit{AWS Documentation},
+    \url{https://docs.aws.amazon.com/}
+
+    \bibitem{aws_lambda} Amazon Web Services, \textit{AWS Lambda Developer Guide},
+    \url{https://docs.aws.amazon.com/lambda/}
+
+    \bibitem{aws_bedrock} Amazon Web Services, \textit{Amazon Bedrock User Guide},
+    \url{https://docs.aws.amazon.com/bedrock/}
+
+    \bibitem{aws_sam} Amazon Web Services, \textit{AWS Serverless Application Model Developer Guide},
+    \url{https://docs.aws.amazon.com/serverless-application-model/}
+
+    \bibitem{clean_arch} Robert C. Martin, \textit{Clean Architecture: A Craftsman's Guide to Software Structure and Design},
+    Prentice Hall, 2017
+
+    \bibitem{aws_study_group} AWS Study Group Vietnam, \textit{First Cloud Journey - FCJ Workforce Program},
+    \url{https://cloudjourney.awsstudygroup.com/}
+
+    \bibitem{aws_best_practices} Amazon Web Services, \textit{AWS Well-Architected Framework},
+    \url{https://docs.aws.amazon.com/wellarchitected/}
+
+    \bibitem{serverless_patterns} AWS Samples, \textit{Serverless Patterns Collection},
+    \url{https://github.com/aws-samples/serverless-patterns}
+
+    \bibitem{multi_agent} OpenAI, \textit{Multi-Agent Systems and Collaborative AI},
+    \url{https://openai.com/research/}
+
+    \bibitem{bedrock_agents} Amazon Web Services, \textit{Agents for Amazon Bedrock},
+    \url{https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html}
 \end{thebibliography}
 
 \end{document}

@@ -1,0 +1,74 @@
+\section{Giới thiệu dự án Lexi}
+
+\subsection{Mô tả tổng quát}
+
+Lexi là ứng dụng học tiếng Anh thông minh được phát triển trong khuôn khổ chương trình First Cloud AI Journey tại Amazon Web Services Vietnam. Dự án hướng đến việc xây dựng một nền tảng học ngôn ngữ hiện đại, kết hợp trí tuệ nhân tạo và điện toán đám mây nhằm hỗ trợ trải nghiệm học tập cá nhân hóa.
+
+Lexi được xây dựng trên nền tảng AWS với kiến trúc Serverless, sử dụng các dịch vụ như AWS Lambda, Amazon DynamoDB, Amazon API Gateway và Amazon Bedrock cho các tính năng trí tuệ nhân tạo. Ứng dụng cung cấp ba nhóm chức năng chính: hệ thống flashcard với thuật toán Spaced Repetition, AI Tutor cho hội thoại tương tác và Speaking Practice với phản hồi theo thời gian thực.
+
+\subsection{Đối tượng sử dụng}
+
+Lexi được thiết kế cho các nhóm người dùng sau:
+
+\noindent Người học tiếng Anh:
+
+\begin{itemize}
+    \item Học sinh, sinh viên muốn cải thiện kỹ năng tiếng Anh
+    \item Người đi làm cần nâng cao trình độ tiếng Anh giao tiếp
+    \item Người chuẩn bị cho các kỳ thi IELTS, TOEIC
+    \item Người tự học muốn có công cụ hỗ trợ linh hoạt
+\end{itemize}
+
+\noindent Giáo viên và quản trị viên:
+
+\begin{itemize}
+    \item Giáo viên tạo và quản lý kịch bản speaking practice
+    \item Quản trị viên theo dõi tiến độ học tập của người dùng
+    \item Người phụ trách nội dung tạo và phân phối nội dung học tập tùy chỉnh
+\end{itemize}
+
+\subsection{Yêu cầu chung}
+
+\subsubsection{Yêu cầu về môi trường}
+
+\noindent Phía người dùng:
+
+\begin{itemize}
+    \item Trình duyệt web hiện đại phiên bản mới nhất
+    \item Kết nối internet ổn định
+    \item Microphone cho tính năng speaking practice
+    \item Loa hoặc tai nghe để nghe phát âm
+\end{itemize}
+
+\noindent Phía hệ thống:
+
+\begin{itemize}
+    \item AWS Account với quyền truy cập các dịch vụ cần thiết
+    \item Node.js cho quá trình phát triển frontend
+    \item Python cho các backend Lambda function
+    \item AWS SAM CLI cho quá trình triển khai infrastructure
+\end{itemize}
+
+\subsubsection{Yêu cầu về bảo mật}
+
+\noindent Hệ thống đảm bảo các yêu cầu bảo mật sau:
+
+\begin{itemize}
+    \item Xác thực người dùng qua Amazon Cognito với JWT tokens
+    \item Mã hóa dữ liệu truyền tải qua HTTPS/TLS
+    \item Mã hóa dữ liệu lưu trữ trong DynamoDB at-rest
+    \item Phân quyền truy cập theo vai trò RBAC
+    \item Bảo vệ API endpoints bằng rate limiting
+\end{itemize}
+
+\subsubsection{Yêu cầu về hiệu năng}
+
+\noindent Các yêu cầu định hướng về hiệu năng:
+
+\begin{itemize}
+    \item Thời gian phản hồi phù hợp cho các thao tác thông thường
+    \item Thời gian phản hồi AI hợp lý, có sử dụng streaming để cải thiện trải nghiệm
+    \item Hỗ trợ nhiều người dùng truy cập đồng thời
+    \item Đảm bảo tính sẵn sàng của hệ thống trong phạm vi triển khai dự án
+    \item Truy vấn cơ sở dữ liệu có độ trễ phù hợp với trải nghiệm người dùng
+\end{itemize}

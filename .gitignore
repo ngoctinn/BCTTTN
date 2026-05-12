@@ -1,0 +1,35 @@
+# LaTeX build files
+*.aux
+*.log
+*.lof
+*.lot
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+
+# PDF output (optional - uncomment if you want to track PDFs)
+# *.pdf
+
+# Build directory
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# Extracted/temporary images
+extracted_images/
+download.html
+9781836642893_ColorImages.pdf

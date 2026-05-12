@@ -1,0 +1,101 @@
+\section{Nền tảng công nghệ}
+
+\subsection{AWS Lambda}
+
+AWS Lambda là dịch vụ serverless compute cho phép chạy mã nguồn mà không cần quản lý máy chủ. Trong dự án Lexi, Lambda đóng vai trò là lớp xử lý logic nghiệp vụ. Mỗi API endpoint tương ứng với một Lambda function riêng biệt; ví dụ, khi người dùng tạo flashcard mới, function sẽ kiểm tra dữ liệu đầu vào, tạo ID, lưu thông tin vào cơ sở dữ liệu và trả về phản hồi.
+
+\noindent Lý do lựa chọn Lambda:
+
+\begin{itemize}
+    \item Không cần quản lý máy chủ, AWS đảm nhận phần lớn công việc vận hành hạ tầng
+    \item Tự động mở rộng theo lưu lượng, phù hợp với mô hình truy cập không đồng đều
+    \item Mô hình pay-per-use, hỗ trợ kiểm soát chi phí trong giai đoạn đầu
+    \item Tích hợp sẵn với các dịch vụ AWS khác
+\end{itemize}
+
+\subsection{Amazon DynamoDB}
+
+Amazon DynamoDB là dịch vụ NoSQL database được quản lý hoàn toàn, cung cấp hiệu suất cao ở nhiều quy mô triển khai. Trong dự án Lexi, single-table design pattern được áp dụng để lưu trữ các entity trong một bảng duy nhất, hướng đến việc tối ưu hiệu năng truy vấn, chi phí và khả năng mở rộng của hệ thống.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{assets/dynamodb_schema_foundation.png}
+    \caption{Nền tảng mô hình hóa dữ liệu trong DynamoDB}
+    \label{fig:dynamodb-foundation}
+\end{figure}
+
+\noindent Lý do lựa chọn DynamoDB:
+
+\begin{itemize}
+    \item Hiệu suất cao với độ trễ thấp
+    \item Tự động mở rộng với on-demand capacity mode
+    \item Phù hợp với các access pattern của Lexi
+    \item Tích hợp tốt với Lambda và kiến trúc Serverless
+\end{itemize}
+
+\subsection{Amazon API Gateway}
+
+Amazon API Gateway là dịch vụ được quản lý hoàn toàn, cho phép tạo và quản lý API. Trong Lexi, API Gateway được sử dụng để cung cấp RESTful API cho các thao tác như xác thực, quản lý flashcard và dịch từ vựng. Đối với tính năng Speaking Practice, WebSocket API được sử dụng để duy trì kết nối cho hội thoại theo thời gian thực.
+
+\subsection{Amazon Bedrock}
+
+Amazon Bedrock là dịch vụ cung cấp quyền truy cập vào các foundation model từ nhiều nhà cung cấp AI. Trong dự án Lexi, Claude 3 Haiku của Anthropic được sử dụng cho AI Tutor do có khả năng cân bằng giữa hiệu năng và chi phí, phù hợp với nhu cầu phản hồi hội thoại nhanh.
+
+Luồng xử lý điển hình gồm các bước: người dùng gửi câu hỏi, Lambda function nhận request, xây dựng prompt với ngữ cảnh phù hợp, gọi Bedrock API và truyền phản hồi về giao diện. Cơ chế streaming giúp cải thiện cảm giác tương tác trong quá trình sử dụng.
+
+\noindent Lý do lựa chọn Bedrock:
+
+\begin{itemize}
+    \item Tích hợp sẵn với hệ sinh thái AWS
+    \item Hỗ trợ bảo mật dữ liệu trong hệ sinh thái AWS
+    \item Linh hoạt trong việc chuyển đổi giữa các model
+    \item Phù hợp về chi phí khi sử dụng Claude 3 Haiku trong phạm vi dự án
+\end{itemize}
+
+\subsection{Amazon Cognito}
+
+Amazon Cognito cung cấp các chức năng authentication, authorization và user management. Trong dự án, Cognito User Pools được sử dụng để quản lý xác thực người dùng, bao gồm các luồng sign up, sign in, forgot password và email verification. Sau khi xác thực thành công, Cognito cung cấp JWT tokens để giao diện sử dụng cho các API request tiếp theo.
+
+\subsection{Công nghệ Frontend}
+
+\subsubsection{Next.js}
+
+Next.js là React framework được lựa chọn cho phần frontend của Lexi. Next.js với App Router cung cấp file-based routing, server components để tối ưu quá trình tải ban đầu, đồng thời hỗ trợ sẵn các tối ưu cho hình ảnh và font.
+
+\noindent Lý do lựa chọn Next.js:
+
+\begin{itemize}
+    \item File-based routing tự động tạo route từ cấu trúc thư mục
+    \item Server components giúp giảm kích thước JavaScript bundle
+    \item Hỗ trợ tối ưu hình ảnh và font
+    \item Có thể triển khai lên AWS Amplify
+\end{itemize}
+
+\subsubsection{TypeScript}
+
+TypeScript được sử dụng để tăng tính an toàn kiểu dữ liệu, đặc biệt khi làm việc với API contract phức tạp. Việc định nghĩa type cho API response và data model giúp phát hiện một số lỗi ở thời điểm biên dịch thay vì khi chạy, đồng thời cải thiện trải nghiệm phát triển thông qua autocomplete và inline documentation.
+
+\subsubsection{Shadcn/ui và Tailwind CSS}
+
+Shadcn/ui được chọn làm component library vì cho phép đưa component trực tiếp vào dự án và tùy chỉnh theo nhu cầu. Các component được xây dựng trên Radix UI, hỗ trợ accessibility và được định kiểu bằng Tailwind CSS.
+
+Tailwind CSS với hướng tiếp cận utility-first hỗ trợ tăng tốc quá trình phát triển giao diện và xây dựng thiết kế responsive cho nhiều loại thiết bị.
+
+\subsection{Infrastructure as Code}
+
+\subsubsection{AWS SAM}
+
+AWS SAM là công cụ được sử dụng để định nghĩa và triển khai infrastructure của Lexi. SAM template định nghĩa các resource chính như Lambda functions, API Gateway, DynamoDB tables, Cognito User Pool và IAM roles.
+
+\noindent Lợi ích:
+
+\begin{itemize}
+    \item Reproducibility: hỗ trợ triển khai stack nhất quán trên nhiều environment
+    \item Version control: infrastructure code được quản lý phiên bản trong Git
+    \item Least-privilege permissions: hỗ trợ cấu hình IAM roles phù hợp
+    \item Rollback: hỗ trợ khôi phục khi deployment gặp vấn đề
+\end{itemize}
+
+\subsubsection{CI/CD Pipeline}
+
+CI/CD pipeline được xây dựng với GitHub Actions và được kích hoạt khi có thay đổi trên main branch. Pipeline gồm ba giai đoạn chính: Test, Build và Deploy. Phần triển khai frontend được thực hiện thông qua AWS Amplify, hỗ trợ tự động build và deploy ứng dụng Next.js khi có commit mới.

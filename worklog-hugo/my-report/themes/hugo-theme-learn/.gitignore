@@ -1,7 +1,0 @@
-.DS_Store
-public/
-exampleSite/public
-.env*
-*.pem
-*.key
-config/secrets.toml

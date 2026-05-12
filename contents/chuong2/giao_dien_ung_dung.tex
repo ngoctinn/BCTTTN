@@ -1,0 +1,234 @@
+\section{Giao diện ứng dụng}
+
+Sau khi hoàn thành thiết kế kiến trúc và lựa chọn công nghệ, nhóm đã triển khai các giao diện người dùng cho ứng dụng Lexi. Giao diện được thiết kế theo các nguyên tắc hiện đại, hướng đến khả năng hiển thị responsive trên các thiết bị phổ biến và tối ưu trải nghiệm người dùng.
+
+\subsection{Trang chủ và Landing Page}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/01-landing-hero.png}
+    \caption{Giao diện trang chủ Lexi}
+    \label{fig:landing-hero}
+\end{figure}
+
+Trang chủ được thiết kế với hero section nổi bật, giới thiệu các tính năng chính của ứng dụng. Giao diện sử dụng màu sắc tươi sáng, typography rõ ràng và các nút call-to-action dễ nhận biết để hỗ trợ người dùng mới tiếp cận sản phẩm.
+
+\subsection{Hệ thống xác thực}
+
+\subsubsection{Đăng nhập}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/02-auth-login.png}
+    \caption{Giao diện đăng nhập}
+    \label{fig:auth-login}
+\end{figure}
+
+Giao diện đăng nhập được thiết kế đơn giản với form nhập email và mật khẩu. Hệ thống tích hợp với Amazon Cognito để xác thực người dùng, hiển thị thông báo lỗi rõ ràng khi đăng nhập thất bại và hỗ trợ tính năng ``Remember me''.
+
+\subsubsection{Đăng ký}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/03-auth-signup.png}
+    \caption{Giao diện đăng ký tài khoản}
+    \label{fig:auth-signup}
+\end{figure}
+
+Form đăng ký yêu cầu các thông tin cơ bản gồm email, mật khẩu và họ tên. Hệ thống kiểm tra dữ liệu đầu vào theo thời gian thực, hiển thị yêu cầu về độ mạnh của mật khẩu và gửi email xác thực sau khi đăng ký thành công.
+
+\subsubsection{Quên mật khẩu}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/04-auth-forgot-password.png}
+    \caption{Giao diện quên mật khẩu}
+    \label{fig:auth-forgot-password}
+\end{figure}
+
+Khi người dùng quên mật khẩu, hệ thống cho phép nhập email để nhận mã xác thực. Giao diện hiển thị hướng dẫn rõ ràng và thông báo khi email được gửi thành công.
+
+\subsubsection{Đặt lại mật khẩu}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/05-auth-reset-password.png}
+    \caption{Giao diện đặt lại mật khẩu}
+    \label{fig:auth-reset-password}
+\end{figure}
+
+Sau khi nhận mã xác thực, người dùng nhập mã và mật khẩu mới. Hệ thống kiểm tra mật khẩu mới theo các yêu cầu bảo mật và hiển thị thông báo khi hoàn tất.
+
+\subsection{Onboarding}
+
+\subsubsection{Nhập tên hiển thị}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/08-onboarding-name.png}
+    \caption{Onboarding - Nhập tên hiển thị}
+    \label{fig:onboarding-name}
+\end{figure}
+
+Người dùng mới được hướng dẫn qua quy trình onboarding để cá nhân hóa trải nghiệm. Bước đầu tiên là nhập tên hiển thị, giúp hệ thống sử dụng cách xưng hô phù hợp hơn.
+
+\subsubsection{Chọn trình độ}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/09-onboarding-level.png}
+    \caption{Onboarding - Chọn trình độ tiếng Anh}
+    \label{fig:onboarding-level}
+\end{figure}
+
+Người dùng chọn trình độ tiếng Anh hiện tại (Beginner, Intermediate, Advanced) để hệ thống điều chỉnh độ khó của nội dung học tập phù hợp.
+
+\subsubsection{Chọn mục tiêu học tập}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{assets/lexi-img/10-onboarding-goal.png}
+    \caption{Onboarding - Chọn mục tiêu học tập}
+    \label{fig:onboarding-goal}
+\end{figure}
+
+Bước cuối cùng của onboarding là chọn mục tiêu học tập (Daily conversation, Business English, Test preparation, Travel). Thông tin này giúp AI Tutor cá nhân hóa nội dung và phản hồi.
+
+\subsection{Dashboard}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/06-dashboard-overview.png}
+    \caption{Dashboard tổng quan}
+    \label{fig:dashboard-overview}
+\end{figure}
+
+Dashboard hiển thị tổng quan về tiến độ học tập của người dùng, bao gồm số flashcard cần ôn tập, số phiên speaking đã hoàn thành và các thống kê khác. Giao diện sử dụng card và chart để trực quan hóa dữ liệu.
+
+\subsection{Quản lý hồ sơ}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/07-profile-settings.png}
+    \caption{Trang cài đặt hồ sơ}
+    \label{fig:profile-settings}
+\end{figure}
+
+Trang cài đặt cho phép người dùng cập nhật thông tin cá nhân, thay đổi mật khẩu, điều chỉnh tùy chọn và quản lý tài khoản. Giao diện được tổ chức theo các tab để hỗ trợ điều hướng.
+
+\subsection{Flashcard}
+
+\subsubsection{Danh sách flashcards}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/14-flashcard-overview.png}
+    \caption{Danh sách flashcards}
+    \label{fig:flashcard-overview}
+\end{figure}
+
+Giao diện hiển thị danh sách flashcard với thông tin về số thẻ cần ôn tập, số thẻ mới và tiến độ học tập. Người dùng có thể tạo flashcard mới, tìm kiếm và lọc theo bộ thẻ.
+
+\subsubsection{Ôn tập flashcard}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/15-flashcard-review.png}
+    \caption{Giao diện ôn tập flashcard}
+    \label{fig:flashcard-review}
+\end{figure}
+
+Khi ôn tập, người dùng xem mặt trước của thẻ, suy nghĩ câu trả lời, sau đó lật thẻ để xem mặt sau. Hệ thống hiển thị các nút đánh giá (Again, Hard, Good, Easy) để cập nhật thuật toán spaced repetition.
+
+\subsection{Speaking Practice}
+
+\subsubsection{Lộ trình speaking}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/11-speaking-roadmap.png}
+    \caption{Lộ trình speaking practice}
+    \label{fig:speaking-roadmap}
+\end{figure}
+
+Giao diện hiển thị các kịch bản speaking practice theo roadmap, giúp người dùng theo dõi tiến độ và chọn kịch bản phù hợp với trình độ.
+
+\subsubsection{Chọn kịch bản}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/12-speaking-scenario-setup-drawer.png}
+    \caption{Drawer chọn kịch bản speaking}
+    \label{fig:speaking-scenario-setup}
+\end{figure}
+
+Drawer hiển thị chi tiết kịch bản với mô tả, độ khó, thời lượng ước tính và thông tin về nhân vật AI. Người dùng có thể xem trước và bắt đầu session.
+
+\subsubsection{Phiên speaking}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/13-speaking-session.png}
+    \caption{Giao diện phiên speaking}
+    \label{fig:speaking-session}
+\end{figure}
+
+Trong phiên speaking, giao diện hiển thị conversation history, nút ghi âm và phản hồi của AI được truyền theo thời gian thực. Người dùng có thể xem transcript của cả hai bên và kết thúc session khi cần.
+
+\subsection{Admin Dashboard}
+
+\subsubsection{Tổng quan admin}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/16-admin-dashboard.png}
+    \caption{Admin dashboard}
+    \label{fig:admin-dashboard}
+\end{figure}
+
+Admin dashboard hiển thị các metrics quan trọng như số người dùng, số session, usage statistics và system health. Giao diện sử dụng chart và table để trực quan hóa dữ liệu.
+
+\subsubsection{Quản lý người dùng}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/17-admin-users.png}
+    \caption{Quản lý người dùng}
+    \label{fig:admin-users}
+\end{figure}
+
+Trang quản lý người dùng cho phép admin xem danh sách người dùng, tìm kiếm, lọc và thực hiện các thao tác như vô hiệu hóa tài khoản hoặc đặt lại mật khẩu.
+
+\subsubsection{Quản lý kịch bản}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/18-admin-scenarios.png}
+    \caption{Quản lý kịch bản speaking}
+    \label{fig:admin-scenarios}
+\end{figure}
+
+Admin có thể xem danh sách các kịch bản speaking, tạo mới, chỉnh sửa hoặc xóa kịch bản. Giao diện hiển thị thông tin chi tiết về từng kịch bản.
+
+\subsubsection{Chỉnh sửa kịch bản}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-img/19-admin-scenario-edit-drawer.png}
+    \caption{Drawer chỉnh sửa kịch bản}
+    \label{fig:admin-scenario-edit}
+\end{figure}
+
+Drawer chỉnh sửa cho phép admin cập nhật thông tin kịch bản, bao gồm tên, mô tả, độ khó, system prompt cho AI và cấu hình nhân vật AI.
+
+\subsection{Đánh giá giao diện}
+
+Các giao diện của Lexi được thiết kế với các nguyên tắc sau:
+
+\begin{itemize}
+    \item \textbf{Consistency:} Sử dụng Shadcn/ui components để đảm bảo tính nhất quán
+    \item \textbf{Responsive:} Hỗ trợ hiển thị trên desktop, tablet và mobile
+    \item \textbf{Accessibility:} Tuân thủ các tiêu chuẩn về khả năng tiếp cận
+    \item \textbf{Performance:} Tối ưu hóa thời gian tải với lazy loading và code splitting
+    \item \textbf{User-friendly:} Giao diện trực quan, dễ sử dụng và có thông báo lỗi rõ ràng
+\end{itemize}

@@ -1,0 +1,1726 @@
+\chapter{QUÁ TRÌNH THỰC HIỆN DỰ ÁN}
+
+\newcommand{\lexiuifigure}[2]{%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.92\textwidth]{assets/lexi-img/#1}
+	\caption{#2}
+\end{figure}
+}
+
+\section{Tổng quan dự án}
+
+Trong kỳ thực tập tại FCJ Workforce từ tháng 01 đến tháng 04 năm 2026, em đã tham gia xây dựng Lexi - một nền tảng học tiếng Anh tích hợp trí tuệ nhân tạo được triển khai hoàn toàn trên kiến trúc serverless của AWS. Dự án này là cơ hội để em áp dụng kiến thức về kiến trúc đám mây, các nguyên tắc thiết kế phần mềm, và tích hợp AI vào một hệ thống thực tế.
+
+Quá trình phát triển được chia thành sáu giai đoạn chính, từ khảo sát yêu cầu, thiết kế kiến trúc, phát triển backend và frontend, tích hợp các dịch vụ AI, đến kiểm thử và triển khai production. Mỗi giai đoạn đều đặt ra những câu hỏi kỹ thuật cần giải quyết: lựa chọn công nghệ nào phù hợp với yêu cầu phi chức năng, cân bằng giữa hiệu suất và chi phí như thế nào, và tối ưu hóa ở đâu để đạt được kết quả tốt nhất.
+
+Kết quả cuối cùng là một sản phẩm khả dụng tối thiểu với 25+ hàm Lambda, 30+ điểm cuối API, và 40+ thành phần React, phục vụ được 100+ người dùng đồng thời với chi phí dưới 50 đô la mỗi tháng. Hệ thống được thiết kế để mở rộng: kiến trúc serverless tự động xử lý tăng đột biến lưu lượng, thiết kế bảng đơn DynamoDB đảm bảo hiệu suất ổn định bất kể kích thước dữ liệu, và Clean Architecture cho phép thay đổi triển khai mà không ảnh hưởng logic nghiệp vụ.
+
+\section{Giai đoạn 1: Khảo sát yêu cầu và thiết lập nền tảng}
+
+Giai đoạn đầu tiên tập trung vào việc xác định bài toán cần giải quyết và thiết lập môi trường phát triển. Thay vì bắt đầu code ngay, em dành thời gian để phân tích yêu cầu nghiệp vụ, xác định các ràng buộc kỹ thuật, và lựa chọn công nghệ phù hợp. Quyết định ở giai đoạn này ảnh hưởng trực tiếp đến toàn bộ kiến trúc sau này.
+
+\subsection{Phân tích bài toán và lựa chọn kiến trúc}
+
+Bài toán mà Lexi giải quyết là thiếu môi trường thực hành nói tiếng Anh an toàn và có phản hồi tức thời. Các ứng dụng hiện tại tập trung vào ngữ pháp và từ vựng, ít có giải pháp tích hợp AI để hỗ trợ luyện nói tự nhiên. Từ đó, em xác định các yêu cầu phi chức năng quan trọng: hệ thống cần xử lý lưu lượng không đồng đều (cao vào giờ học, thấp ban đêm), độ trễ API dưới 500ms, và chi phí tối ưu cho giai đoạn đầu với số lượng người dùng chưa nhiều.
+
+Yêu cầu này dẫn đến quyết định chọn kiến trúc serverless. Với mô hình truyền thống sử dụng EC2, em phải dự đoán tải và cấu hình auto-scaling, trong khi serverless tự động scale từ zero đến hàng nghìn requests mà không cần can thiệp. Quan trọng hơn, serverless chỉ tính phí khi có request thực tế - điều này phù hợp với pattern lưu lượng không đồng đều của ứng dụng học tập. Khi tích hợp Amazon Bedrock với chi phí cao, việc chỉ trả tiền khi có người dùng thực sự sử dụng AI giúp kiểm soát ngân sách hiệu quả.
+
+Tuy nhiên, serverless cũng đặt ra thách thức riêng. Cold start là vấn đề đầu tiên em phải đối mặt: khi Lambda function được gọi lần đầu hoặc sau thời gian không hoạt động, AWS cần khởi tạo container mới, mất 1-2 giây. Với Python runtime và dependencies như boto3, thời gian này có thể kéo dài hơn. Em giải quyết bằng cách tối ưu hóa imports - chỉ import những gì cần thiết thay vì import toàn bộ module, sử dụng Lambda layers để tách dependencies khỏi function code, và cân nhắc Provisioned Concurrency cho các functions quan trọng như authentication.
+
+\subsection{Thiết lập môi trường phát triển và công cụ}
+
+Môi trường phát triển được thiết lập với AWS SAM CLI để phát triển và kiểm thử serverless applications cục bộ. SAM cho phép em định nghĩa toàn bộ infrastructure bằng code (template.yaml), test Lambda functions local với Docker, và deploy lên AWS với một command. Tuy nhiên, việc làm quen với SAM không đơn giản. Cú pháp template khác với CloudFormation thuần, và việc hiểu rõ cách SAM transform template thành CloudFormation stack đòi hỏi thời gian nghiên cứu documentation và tham khảo các ví dụ từ AWS samples repository.
+
+Một thách thức khác là sự khác biệt giữa môi trường local và production. DynamoDB local hoạt động khác với DynamoDB trên AWS về mặt consistency model và performance characteristics. Cognito không có local version, buộc em phải test authentication flow trực tiếp trên AWS hoặc sử dụng mocking. Em giải quyết bằng cách thiết lập một môi trường dev riêng trên AWS, tách biệt với production, để test các tích hợp thực tế mà không ảnh hưởng đến người dùng.
+
+\subsection{Lựa chọn công nghệ và đánh giá trade-offs}
+
+Việc chọn Python 3.12 cho backend dựa trên ba yếu tố: cú pháp gọn gàng giúp code dễ đọc, thư viện phong phú cho data processing và AI, và boto3 SDK được AWS maintain tốt. Tuy nhiên, Python có nhược điểm về cold start so với compiled languages như Go. Em chấp nhận trade-off này vì development speed quan trọng hơn trong giai đoạn MVP, và cold start có thể được tối ưu hóa sau.
+
+Cho frontend, Next.js 16 với App Router được chọn vì server components giúp giảm JavaScript bundle size, file-based routing đơn giản hóa cấu trúc dự án, và tích hợp tốt với AWS Amplify cho deployment. TypeScript bắt buộc để đảm bảo type safety khi làm việc với API contracts phức tạp - việc define types cho DynamoDB items, API responses, và Bedrock payloads giúp catch errors tại compile time thay vì runtime.
+
+DynamoDB được chọn thay vì RDS dựa trên phân tích access patterns. Ứng dụng học tập có pattern đọc nhiều hơn ghi (users query flashcards để ôn tập nhiều lần, nhưng chỉ tạo flashcard một lần), và cần độ trễ thấp cho trải nghiệm tốt. DynamoDB với single-digit millisecond latency phù hợp hơn RDS. Hơn nữa, DynamoDB serverless (on-demand mode) tự động scale mà không cần quản lý connections như RDS. Nhược điểm là query flexibility thấp hơn SQL, nhưng với access patterns rõ ràng, điều này không phải vấn đề lớn.
+
+
+
+\section{Giai đoạn 2: Xây dựng kiến trúc hệ thống}
+
+\subsection{Mục tiêu giai đoạn}
+
+Giai đoạn này tập trung vào việc thiết kế kiến trúc tổng thể của hệ thống Lexi, đảm bảo:
+
+\begin{itemize}
+    \item Tuân thủ AWS Well-Architected Framework
+    \item Áp dụng Clean Architecture principles
+    \item Tối ưu hóa chi phí và hiệu suất
+    \item Đảm bảo khả năng mở rộng và bảo trì
+\end{itemize}
+
+\subsection{Thiết kế kiến trúc tổng thể}
+
+\subsubsection{Kiến trúc Serverless}
+
+Em thiết kế Lexi theo kiến trúc Serverless hoàn toàn, tận dụng các dịch vụ managed của AWS:
+
+% Sơ đồ kiến trúc tổng thể sẽ được bổ sung sau
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=0.95\textwidth]{assets/lexi_architecture_overview.png}
+% \caption{Kiến Trúc Tổng Thể Hệ Thống Lexi}
+% \label{fig:lexi-architecture}
+% \end{figure}
+
+Các thành phần chính:
+
+\begin{itemize}
+    \item \textbf{Frontend Layer:} Next.js app hosted trên AWS Amplify
+    \item \textbf{API Layer:} API Gateway (REST + WebSocket)
+    \item \textbf{Compute Layer:} AWS Lambda functions
+    \item \textbf{Data Layer:} DynamoDB với Single-Table Design
+    \item \textbf{Auth Layer:} Amazon Cognito User Pools
+    \item \textbf{AI Layer:} Amazon Bedrock, Transcribe, Polly
+    \item \textbf{Storage Layer:} S3 cho audio files
+    \item \textbf{Monitoring Layer:} CloudWatch Logs và Metrics
+\end{itemize}
+
+\subsubsection{Áp dụng Clean Architecture}
+
+Em tổ chức code backend theo Clean Architecture với 4 layers:
+
+\begin{table}[H]
+\centering
+\caption{Clean Architecture Layers trong Lexi}
+\label{table:clean-arch-layers}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Layer} & \textbf{Trách Nhiệm} & \textbf{Ví Dụ} \\
+\midrule
+Domain & Business entities và rules & User, Flashcard, Session entities \\
+\midrule
+Application & Use cases và workflows & CreateUser, ReviewFlashcard use cases \\
+\midrule
+Infrastructure & AWS service integrations và utilities & DynamoDB repository, Bedrock service, HTTP utils, ID generator \\
+\midrule
+Interfaces & API handlers và DTOs & Lambda handlers, request/response models \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Dependency Flow}
+
+Em đảm bảo dependency flow luôn hướng vào trong:
+
+\begin{lstlisting}[language=Python, caption=Ví Dụ Dependency Injection]
+# interfaces/handlers/flashcard_handler.py
+from application.use_cases.review_flashcard import ReviewFlashcardUseCase
+from infrastructure.repositories.dynamodb_repository import DynamoDBRepository
+
+def lambda_handler(event, context):
+    # Inject dependencies
+    repository = DynamoDBRepository()
+    use_case = ReviewFlashcardUseCase(repository)
+    
+    # Execute use case
+    result = use_case.execute(user_id, card_id, rating)
+    
+    return {
+        'statusCode': 200,
+        'body': json.dumps(result)
+    }
+\end{lstlisting}
+
+\subsection{Thiết kế cơ sở dữ liệu}
+
+\subsubsection{Single-Table Design Pattern}
+
+Em áp dụng Single-Table Design cho DynamoDB, sử dụng một bảng duy nhất cho toàn bộ ứng dụng:
+
+\begin{table}[H]
+\centering
+\caption{DynamoDB Single-Table Schema}
+\label{table:dynamodb-schema}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Entity} & \textbf{PK} & \textbf{SK} \\
+\midrule
+User & USER\#\{userId\} & PROFILE \\
+\midrule
+Flashcard & USER\#\{userId\} & CARD\#\{cardId\} \\
+\midrule
+Session & USER\#\{userId\} & SESSION\#\{sessionId\} \\
+\midrule
+Scenario & SCENARIO\#\{scenarioId\} & METADATA \\
+\midrule
+Turn & SESSION\#\{sessionId\} & TURN\#\{timestamp\} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Global Secondary Indexes}
+
+Em tạo các GSI để hỗ trợ các query patterns khác nhau:
+
+\begin{itemize}
+    \item \textbf{GSI1:} Query flashcards by due date (PK: USER\#\{userId\}, SK: DUE\#\{dueDate\})
+    \item \textbf{GSI2:} Query sessions by scenario (PK: SCENARIO\#\{scenarioId\}, SK: SESSION\#\{sessionId\})
+    \item \textbf{GSI3:} Query users by email (PK: EMAIL\#\{email\}, SK: USER\#\{userId\})
+\end{itemize}
+
+\subsection{Thiết kế API}
+
+\subsubsection{REST API Endpoints}
+
+Em thiết kế các REST API endpoints theo RESTful principles:
+
+\begin{table}[H]
+\centering
+\caption{REST API Endpoints}
+\label{table:rest-api}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Mô Tả} \\
+\midrule
+POST & /auth/signup & Đăng ký tài khoản mới \\
+POST & /auth/login & Đăng nhập \\
+POST & /auth/forgot-password & Quên mật khẩu \\
+\midrule
+GET & /profile & Lấy thông tin profile \\
+PUT & /profile & Cập nhật profile \\
+\midrule
+GET & /flashcards & Lấy danh sách flashcards \\
+POST & /flashcards & Tạo flashcard mới \\
+POST & /flashcards/\{id\}/review & Review flashcard \\
+\midrule
+GET & /scenarios & Lấy danh sách scenarios \\
+POST & /sessions & Tạo speaking session \\
+GET & /sessions/\{id\} & Lấy chi tiết session \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{WebSocket API}
+
+Em thiết kế WebSocket API cho real-time communication trong speaking practice:
+
+\begin{itemize}
+    \item \textbf{\$connect:} Thiết lập kết nối WebSocket
+    \item \textbf{\$disconnect:} Đóng kết nối
+    \item \textbf{sendMessage:} Gửi tin nhắn từ client
+    \item \textbf{receiveMessage:} Nhận phản hồi từ AI
+\end{itemize}
+
+\subsection{Thiết kế bảo mật}
+
+\subsubsection{Authentication Flow}
+
+Em thiết kế luồng xác thực sử dụng Cognito và JWT:
+
+\begin{enumerate}
+    \item User đăng nhập qua Cognito
+    \item Cognito trả về ID Token, Access Token, Refresh Token
+    \item Frontend lưu tokens vào localStorage
+    \item Mỗi API request gửi kèm ID Token trong Authorization header
+    \item API Gateway verify token với Cognito Authorizer
+    \item Lambda function nhận user info từ token
+\end{enumerate}
+
+\subsubsection{Authorization Strategy}
+
+Em áp dụng các nguyên tắc bảo mật:
+
+\begin{itemize}
+    \item \textbf{Least Privilege:} Mỗi Lambda function chỉ có quyền tối thiểu cần thiết
+    \item \textbf{Resource-based Access:} User chỉ có thể truy cập dữ liệu của chính mình
+    \item \textbf{Input Validation:} Validate tất cả input từ client
+    \item \textbf{Rate Limiting:} Giới hạn số request để tránh abuse
+\end{itemize}
+
+\subsection{Kết quả đạt được}
+
+Sau giai đoạn thiết kế kiến trúc, nhóm em đã:
+
+\begin{itemize}
+    \item \textbf{Hoàn thành kiến trúc tổng thể:} Sơ đồ kiến trúc chi tiết với 20+ components
+    \item \textbf{Thiết kế database schema:} Single-table design với 3 GSIs
+    \item \textbf{Định nghĩa API contracts:} 30+ endpoints với OpenAPI specification
+    \item \textbf{Xây dựng security model:} Authentication và authorization strategy
+    \item \textbf{Tạo Infrastructure as Code:} SAM template với 100+ lines
+\end{itemize}
+
+\subsection{Thách thức và giải pháp}
+
+\subsubsection{Thiết kế Single-Table phức tạp}
+
+Thách thức này xuất phát từ sự phức tạp của việc thiết kế một Single-Table DynamoDB schema phù hợp cho toàn bộ ứng dụng. Nguyên nhân là ứng dụng Lexi có nhiều entity khác nhau (User, Flashcard, Session, Scenario, Turn) với các mối quan hệ phức tạp, và việc biểu diễn tất cả chúng trong một bảng duy nhất đòi hỏi sự sáng tạo và hiểu biết sâu sắc về DynamoDB.
+
+Ảnh hưởng của vấn đề này là nếu thiết kế không tốt, sẽ dẫn đến các query không hiệu quả, chi phí cao, hoặc thậm chí không thể thực hiện một số access patterns cần thiết. Nhóm phải đối mặt với tình huống phải thiết kế lại schema nhiều lần trong quá trình phát triển.
+
+Để giải quyết thách thức này, nhóm em đã áp dụng phương pháp tiếp cận có cấu trúc. Trước tiên, em vẽ sơ đồ chi tiết tất cả các access patterns mà ứng dụng cần hỗ trợ, bao gồm các query, scan, và update operations. Sau đó, em tham khảo các best practices từ AWS documentation, đặc biệt là các ví dụ về Single-Table Design từ AWS samples. Cuối cùng, em thực hiện các bước thiết kế lặp lại, kiểm tra từng access pattern để đảm bảo schema có thể hỗ trợ hiệu quả.
+
+Bài học rút ra là tầm quan trọng của việc lập kế hoạch kỹ lưỡng trước khi bắt đầu triển khai. Việc dành thời gian để vẽ sơ đồ access patterns và tham khảo best practices sẽ tiết kiệm thời gian đáng kể trong quá trình phát triển. Hơn nữa, Single-Table Design không phải là một quy tắc cứng nhắc mà là một hướng dẫn, và đôi khi việc sử dụng nhiều bảng có thể là lựa chọn tốt hơn tùy thuộc vào use case cụ thể.
+
+\subsubsection{Cân bằng giữa Clean Architecture và Serverless}
+
+Thách thức thứ hai liên quan đến việc cân bằng giữa các nguyên tắc của Clean Architecture (tách biệt concerns, dependency injection, testability) và các ràng buộc của Serverless architecture (cold start, memory limitations, stateless functions). Nguyên nhân là hai mô hình này có những yêu cầu khác nhau, và việc áp dụng cả hai đôi khi dẫn đến code quá phức tạp hoặc không hiệu quả.
+
+Ảnh hưởng của vấn đề này là code có thể trở nên quá phức tạp với quá nhiều layers, dẫn đến cold start cao, memory usage lớn, và khó bảo trì. Nhóm phải tìm cách cân bằng giữa các nguyên tắc thiết kế tốt và hiệu suất thực tế.
+
+Để giải quyết, nhóm em đã áp dụng một phiên bản đơn giản hóa của Clean Architecture, phù hợp hơn với Serverless. Thay vì có 4 layers đầy đủ, em giảm xuống 3 layers chính: Domain (business logic), Application (use cases), và Infrastructure (AWS integrations). Em cũng tránh over-engineering bằng cách không tạo quá nhiều abstraction layers không cần thiết. Điều này giúp giảm cold start và memory usage mà vẫn duy trì tính tách biệt concerns.
+
+Bài học từ thách thức này là tầm quan trọng của việc thích ứng các nguyên tắc thiết kế với bối cảnh cụ thể. Clean Architecture là một hướng dẫn tốt, nhưng không phải lúc nào cũng cần áp dụng một cách nghiêm ngặt. Việc hiểu rõ các ràng buộc của Serverless và điều chỉnh thiết kế cho phù hợp sẽ dẫn đến một hệ thống vừa có tính bảo trì tốt vừa có hiệu suất cao.
+
+\subsubsection{Chọn mô hình AI phù hợp}
+
+Thách thức thứ ba là lựa chọn mô hình AI phù hợp cho ứng dụng. Nguyên nhân là có nhiều mô hình khác nhau (Claude, Nova, Llama, v.v.) với các đặc điểm khác nhau về chất lượng, độ trễ, chi phí, và khả năng. Việc chọn mô hình sai có thể dẫn đến kết quả không tốt hoặc chi phí quá cao.
+
+Ảnh hưởng của vấn đề này là nếu chọn mô hình không phù hợp, ứng dụng có thể có phản hồi AI kém chất lượng, độ trễ cao, hoặc chi phí vận hành quá lớn. Điều này ảnh hưởng trực tiếp đến trải nghiệm người dùng và tính khả thi kinh tế của dự án.
+
+Để giải quyết, nhóm em đã thực hiện một loạt các so sánh có hệ thống. Em tạo ra một bộ test cases đại diện cho các use cases chính của ứng dụng (speaking practice, AI tutor, flashcard generation). Sau đó, em test từng mô hình với các test cases này, đánh giá chất lượng phản hồi, độ trễ, và chi phí. Dựa trên kết quả, em chọn mô hình tốt nhất cho từng use case cụ thể.
+
+Bài học rút ra là tầm quan trọng của việc thử nghiệm thực tế trước khi đưa ra quyết định. Không nên dựa vào các con số hoặc marketing materials mà nên test trực tiếp với các use cases thực tế của ứng dụng. Hơn nữa, việc chọn mô hình không phải là một quyết định một lần mà có thể được điều chỉnh theo thời gian khi có các mô hình mới hoặc khi yêu cầu của ứng dụng thay đổi.
+
+\subsubsection{Tối ưu hóa chi phí}
+
+Thách thức cuối cùng của giai đoạn này là tối ưu hóa chi phí vận hành. Nguyên nhân là Serverless có thể trở nên đắt đỏ nếu không được tối ưu hóa đúng cách. Các dịch vụ như Lambda, DynamoDB, Bedrock đều có chi phí dựa trên sử dụng, và nếu không cẩn thận, chi phí có thể vượt quá ngân sách.
+
+Ảnh hưởng của vấn đề này là nếu chi phí quá cao, dự án có thể không khả thi về mặt kinh tế, đặc biệt là khi mở rộng quy mô. Nhóm phải tìm cách giảm chi phí mà không ảnh hưởng đến chất lượng dịch vụ.
+
+Để giải quyết, nhóm em đã áp dụng nhiều chiến lược tối ưu hóa chi phí. Đối với DynamoDB, em sử dụng On-Demand pricing thay vì Provisioned capacity, giúp chi phí tự động điều chỉnh theo sử dụng. Đối với Lambda, em tối ưu hóa memory allocation để tìm điểm cân bằng giữa chi phí và hiệu suất. Đối với Bedrock, em chọn các mô hình rẻ hơn cho các use cases không yêu cầu chất lượng cao nhất. Em cũng implement caching để giảm số lần gọi API.
+
+Bài học từ thách thức này là tầm quan trọng của việc theo dõi chi phí từ sớm trong quá trình phát triển. Không nên chỉ tập trung vào tính năng mà bỏ qua chi phí, vì điều này có thể dẫn đến những bất ngờ không mong muốn khi triển khai production. Hơn nữa, việc tối ưu hóa chi phí không phải là một công việc một lần mà cần được thực hiện liên tục khi ứng dụng phát triển.
+
+\section{Giai đoạn 3: Phát triển Backend Serverless}
+
+\subsection{Mục tiêu giai đoạn}
+
+Giai đoạn này tập trung vào việc xây dựng backend API với các mục tiêu:
+
+\begin{itemize}
+    \item Triển khai các use cases theo Clean Architecture
+    \item Xây dựng các Lambda functions với performance tối ưu
+    \item Tích hợp DynamoDB với Single-Table Design
+    \item Implement authentication và authorization
+    \item Viết unit tests và integration tests
+\end{itemize}
+
+\subsection{Triển khai Authentication Module}
+
+\subsubsection{Tích hợp Amazon Cognito}
+
+Em triển khai module xác thực sử dụng Amazon Cognito:
+
+\begin{lstlisting}[language=Python, caption=Cognito Service Implementation]
+# infrastructure/services/cognito_service.py
+import boto3
+from botocore.exceptions import ClientError
+
+class CognitoService:
+    def __init__(self):
+        self.client = boto3.client('cognito-idp')
+        self.user_pool_id = os.environ['USER_POOL_ID']
+        self.client_id = os.environ['CLIENT_ID']
+    
+    def sign_up(self, email, password, name):
+        try:
+            response = self.client.sign_up(
+                ClientId=self.client_id,
+                Username=email,
+                Password=password,
+                UserAttributes=[
+                    {'Name': 'email', 'Value': email},
+                    {'Name': 'name', 'Value': name}
+                ]
+            )
+            return Result.success(response)
+        except ClientError as e:
+            return Result.failure(e.response['Error']['Message'])
+\end{lstlisting}
+
+\subsubsection{Các chức năng xác thực}
+
+Em triển khai đầy đủ các chức năng xác thực:
+
+\begin{table}[H]
+\centering
+\caption{Chức Năng Xác Thực}
+\label{table:auth-features}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Chức Năng} & \textbf{Mô Tả} & \textbf{Lambda Function} \\
+\midrule
+Sign Up & Đăng ký tài khoản mới & AuthSignUpFunction \\
+Sign In & Đăng nhập & AuthSignInFunction \\
+Confirm Email & Xác nhận email & AuthConfirmFunction \\
+Forgot Password & Quên mật khẩu & AuthForgotPasswordFunction \\
+Reset Password & Đặt lại mật khẩu & AuthResetPasswordFunction \\
+Refresh Token & Làm mới token & AuthRefreshFunction \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Triển khai Profile Module}
+
+\subsubsection{User Profile Management}
+
+Em xây dựng module quản lý hồ sơ người dùng:
+
+\begin{lstlisting}[language=Python, caption=Profile Use Case]
+# application/use_cases/update_profile.py
+class UpdateProfileUseCase:
+    def __init__(self, repository):
+        self.repository = repository
+    
+    def execute(self, user_id, profile_data):
+        # Validate input
+        if not self._validate_profile(profile_data):
+            return Result.failure("Invalid profile data")
+        
+        # Get existing profile
+        profile = self.repository.get_profile(user_id)
+        if not profile:
+            return Result.failure("Profile not found")
+        
+        # Update profile
+        profile.update(profile_data)
+        
+        # Save to database
+        self.repository.save_profile(profile)
+        
+        return Result.success(profile)
+\end{lstlisting}
+
+\subsection{Triển khai Flashcard Module}
+
+\subsubsection{Spaced Repetition System (SRS)}
+
+Em triển khai thuật toán SRS để tối ưu hóa việc ôn tập từ vựng:
+
+\begin{lstlisting}[language=Python, caption=SRS Algorithm Implementation]
+# domain/services/srs_service.py
+class SRSService:
+    def calculate_next_review(self, card, rating):
+        """
+        Calculate next review date based on SM-2 algorithm
+        rating: 1 (Again), 2 (Hard), 3 (Good), 4 (Easy)
+        """
+        if rating < 3:
+            # Reset interval
+            card.interval = 1
+            card.ease_factor = max(1.3, card.ease_factor - 0.2)
+        else:
+            # Increase interval
+            if card.interval == 0:
+                card.interval = 1
+            elif card.interval == 1:
+                card.interval = 6
+            else:
+                card.interval = int(card.interval * card.ease_factor)
+            
+            # Adjust ease factor
+            card.ease_factor += (0.1 - (4 - rating) * 0.08)
+        
+        # Calculate due date
+        card.due_date = datetime.now() + timedelta(days=card.interval)
+        card.last_reviewed = datetime.now()
+        
+        return card
+\end{lstlisting}
+
+\subsubsection{Flashcard CRUD Operations}
+
+\begin{table}[H]
+\centering
+\caption{Flashcard Operations}
+\label{table:flashcard-ops}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Operation} & \textbf{Mô Tả} & \textbf{Lambda Function} \\
+\midrule
+List Cards & Lấy danh sách flashcards cần ôn & FlashcardListFunction \\
+Get Card & Lấy chi tiết một flashcard & FlashcardGetFunction \\
+Create Card & Tạo flashcard mới & FlashcardCreateFunction \\
+Review Card & Ôn tập và cập nhật SRS & FlashcardReviewFunction \\
+Delete Card & Xóa flashcard & FlashcardDeleteFunction \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Triển khai Speaking Module}
+
+\subsubsection{Session Management}
+
+Em xây dựng hệ thống quản lý phiên luyện nói:
+
+\begin{lstlisting}[language=Python, caption=Speaking Session Management]
+# application/use_cases/create_session.py
+class CreateSessionUseCase:
+    def __init__(self, repository, bedrock_service):
+        self.repository = repository
+        self.bedrock_service = bedrock_service
+    
+    def execute(self, user_id, scenario_id):
+        # Get scenario
+        scenario = self.repository.get_scenario(scenario_id)
+        if not scenario:
+            return Result.failure("Scenario not found")
+        
+        # Get user profile for personalization
+        profile = self.repository.get_profile(user_id)
+        
+        # Create session
+        session = Session(
+            user_id=user_id,
+            scenario_id=scenario_id,
+            level=profile.level,
+            status='active'
+        )
+        
+        # Generate initial AI prompt
+        system_prompt = self._build_system_prompt(scenario, profile)
+        session.system_prompt = system_prompt
+        
+        # Save session
+        self.repository.save_session(session)
+        
+        return Result.success(session)
+\end{lstlisting}
+
+\subsubsection{Turn-based Conversation}
+
+Em triển khai hệ thống hội thoại theo turns:
+
+\begin{enumerate}
+    \item User gửi audio qua WebSocket
+    \item Lambda nhận audio, upload lên S3
+    \item Gọi Transcribe để chuyển audio thành text
+    \item Gọi Bedrock để AI phản hồi
+    \item Gọi Polly để chuyển text thành audio
+    \item Gửi response (text + audio URL) về client qua WebSocket
+\end{enumerate}
+
+\subsection{Triển khai DynamoDB Repository}
+
+\subsubsection{Repository Pattern Implementation}
+
+Em triển khai Repository Pattern để tách biệt business logic khỏi data access:
+
+\begin{lstlisting}[language=Python, caption=DynamoDB Repository]
+# infrastructure/repositories/dynamodb_repository.py
+class DynamoDBRepository:
+    def __init__(self):
+        self.table = boto3.resource('dynamodb').Table(
+            os.environ['TABLE_NAME']
+        )
+    
+    def get_profile(self, user_id):
+        response = self.table.get_item(
+            Key={
+                'PK': f'USER#{user_id}',
+                'SK': 'PROFILE'
+            }
+        )
+        item = response.get('Item')
+        return Profile.from_dict(item) if item else None
+    
+    def save_profile(self, profile):
+        self.table.put_item(
+            Item={
+                'PK': f'USER#{profile.user_id}',
+                'SK': 'PROFILE',
+                **profile.to_dict()
+            }
+        )
+\end{lstlisting}
+
+\subsection{Viết Unit Tests}
+
+\subsubsection{Test Strategy}
+
+Em áp dụng test strategy với 3 levels:
+
+\begin{itemize}
+    \item \textbf{Unit Tests:} Test từng function độc lập với mocked dependencies
+    \item \textbf{Integration Tests:} Test tích hợp giữa các components
+    \item \textbf{E2E Tests:} Test toàn bộ flow từ API đến database
+\end{itemize}
+
+\subsubsection{Ví dụ Unit Test}
+
+\begin{lstlisting}[language=Python, caption=Unit Test Example]
+# tests/unit/test_srs_service.py
+import pytest
+from domain.services.srs_service import SRSService
+from domain.entities.flashcard import Flashcard
+
+class TestSRSService:
+    def test_calculate_next_review_again(self):
+        # Arrange
+        service = SRSService()
+        card = Flashcard(interval=6, ease_factor=2.5)
+        
+        # Act
+        result = service.calculate_next_review(card, rating=1)
+        
+        # Assert
+        assert result.interval == 1
+        assert result.ease_factor < 2.5
+    
+    def test_calculate_next_review_good(self):
+        # Arrange
+        service = SRSService()
+        card = Flashcard(interval=6, ease_factor=2.5)
+        
+        # Act
+        result = service.calculate_next_review(card, rating=3)
+        
+        # Assert
+        assert result.interval == 15  # 6 * 2.5
+\end{lstlisting}
+
+\subsection{Kết quả đạt được}
+
+Sau giai đoạn phát triển backend, nhóm em đã:
+
+\begin{itemize}
+    \item \textbf{Triển khai 25+ Lambda functions:} Bao gồm auth, profile, flashcard, speaking, admin
+    \item \textbf{Xây dựng DynamoDB schema:} Single-table với 3 GSIs, hỗ trợ 10+ access patterns
+    \item \textbf{Viết 100+ unit tests:} Code coverage > 80\%
+    \item \textbf{Tối ưu hóa performance:} Cold start < 2s, warm start < 100ms
+    \item \textbf{Implement error handling:} Consistent error responses, logging với CloudWatch
+\end{itemize}
+
+\subsection{Thách thức và giải pháp}
+
+\subsubsection{Lambda cold start cao}
+
+Thách thức đầu tiên của giai đoạn phát triển backend là vấn đề cold start cao. Nguyên nhân là khi một Lambda function được gọi lần đầu tiên hoặc sau một thời gian không hoạt động, AWS cần khởi tạo một container mới, điều này mất thời gian. Hơn nữa, nếu dependencies quá lớn hoặc code không được tối ưu hóa, cold start có thể kéo dài đến vài giây.
+
+Ảnh hưởng của vấn đề này là người dùng sẽ trải nghiệm độ trễ cao khi gọi API, đặc biệt là vào những thời điểm lưu lượng thấp. Điều này ảnh hưởng trực tiếp đến trải nghiệm người dùng và có thể làm cho ứng dụng cảm thấy chậm.
+
+Để giải quyết, nhóm em đã áp dụng nhiều chiến lược tối ưu hóa. Trước tiên, em sử dụng Lambda layers để tách biệt dependencies khỏi function code, giúp giảm kích thước deployment package. Thứ hai, em tối ưu hóa imports bằng cách chỉ import những gì cần thiết thay vì import toàn bộ module. Thứ ba, em sử dụng Provisioned Concurrency cho các functions quan trọng để đảm bảo chúng luôn sẵn sàng. Cuối cùng, em monitor cold start time và liên tục tối ưu hóa.
+
+Bài học rút ra là tầm quan trọng của việc hiểu rõ các đặc điểm của Serverless architecture. Cold start không phải là một vấn đề có thể hoàn toàn loại bỏ, nhưng có thể được giảm thiểu đáng kể thông qua các kỹ thuật tối ưu hóa. Hơn nữa, việc monitor và measure là rất quan trọng để xác định các bottleneck.
+
+\subsubsection{DynamoDB query phức tạp}
+
+Thách thức thứ hai là việc thực hiện các query phức tạp trên DynamoDB. Nguyên nhân là DynamoDB không hỗ trợ các query linh hoạt như SQL, và việc thực hiện các query phức tạp đôi khi yêu cầu phải scan toàn bộ bảng, điều này rất tốn kém về mặt hiệu suất và chi phí.
+
+Ảnh hưởng của vấn đề này là nếu không thiết kế đúng cách, các query có thể rất chậm hoặc tốn nhiều read capacity units, dẫn đến chi phí cao. Nhóm phải đối mặt với tình huống phải tối ưu hóa queries hoặc thay đổi schema.
+
+Để giải quyết, nhóm em đã tập trung vào việc thiết kế Global Secondary Indexes (GSIs) phù hợp. Thay vì scan toàn bộ bảng, em tạo các GSIs để hỗ trợ các access patterns khác nhau. Ví dụ, để query flashcards by due date, em tạo một GSI với PK là user ID và SK là due date. Điều này cho phép query hiệu quả mà không cần scan. Em cũng sử dụng query thay vì scan bất cứ khi nào có thể.
+
+Bài học từ thách thức này là tầm quan trọng của việc thiết kế schema dựa trên access patterns. Thay vì cố gắng tạo một schema "hoàn hảo" từ góc độ chuẩn hóa dữ liệu, nên thiết kế dựa trên cách dữ liệu sẽ được truy vấn. Hơn nữa, việc sử dụng GSIs một cách chiến lược có thể giải quyết hầu hết các vấn đề về query performance.
+
+\subsubsection{WebSocket connection management}
+
+Thách thức thứ ba là quản lý các kết nối WebSocket cho real-time communication trong speaking practice. Nguyên nhân là WebSocket yêu cầu duy trì trạng thái kết nối, điều này phức tạp trong môi trường Serverless stateless. Khi một client kết nối, cần lưu trữ connection ID để có thể gửi tin nhắn về sau, và khi client ngắt kết nối, cần dọn dẹp.
+
+Ảnh hưởng của vấn đề này là nếu không quản lý đúng cách, có thể xảy ra memory leaks, connection orphans, hoặc tin nhắn không được gửi đến đúng client. Điều này ảnh hưởng đến độ tin cậy của real-time features.
+
+Để giải quyết, nhóm em đã triển khai một hệ thống quản lý connection có cấu trúc. Khi một client kết nối, connection ID được lưu vào DynamoDB với TTL (Time To Live) để tự động dọn dẹp sau một thời gian. Khi client gửi tin nhắn, em query DynamoDB để tìm connection ID tương ứng. Khi client ngắt kết nối, em xóa connection ID khỏi DynamoDB. Em cũng implement heartbeat mechanism để phát hiện các kết nối chết.
+
+Bài học rút ra là tầm quan trọng của việc hiểu rõ các ràng buộc của Serverless khi triển khai các tính năng stateful. Mặc dù Serverless là stateless, nhưng có thể triển khai các tính năng stateful bằng cách sử dụng external storage như DynamoDB. Hơn nữa, việc implement cleanup mechanisms là rất quan trọng để tránh resource leaks.
+
+\subsubsection{Error handling không nhất quán}
+
+Thách thức cuối cùng của giai đoạn này là error handling không nhất quán. Nguyên nhân là khi có nhiều Lambda functions khác nhau, mỗi function có thể handle errors theo cách khác nhau, dẫn đến các error responses không nhất quán từ API.
+
+Ảnh hưởng của vấn đề này là frontend khó xử lý errors, vì không biết format của error response sẽ như thế nào. Điều này làm cho code phía client trở nên phức tạp và dễ xảy ra bugs.
+
+Để giải quyết, nhóm em đã xây dựng một Result pattern để standardize error handling. Mỗi use case trả về một Result object chứa success flag, data, và error message. Tất cả Lambda handlers sử dụng cùng một format cho error responses. Em cũng tạo một centralized error handler middleware để catch các unhandled exceptions và convert chúng thành consistent error responses.
+
+Bài học từ thách thức này là tầm quan trọng của việc standardize error handling từ sớm. Việc có một consistent error format giúp frontend dễ xử lý errors, giảm bugs, và cải thiện trải nghiệm người dùng. Hơn nữa, việc implement centralized error handling giúp dễ bảo trì và mở rộng.
+
+\section{Giai đoạn 4: Phát triển Frontend}
+
+\subsection{Mục tiêu giai đoạn}
+
+Giai đoạn này tập trung vào việc xây dựng giao diện người dùng với các mục tiêu:
+
+\begin{itemize}
+    \item Xây dựng UI/UX thân thiện và responsive
+    \item Tích hợp với backend API
+    \item Implement state management hiệu quả
+    \item Tối ưu hóa performance và SEO
+\end{itemize}
+
+\subsection{Thiết lập Next.js Project}
+
+\subsubsection{Cấu trúc thư mục}
+
+Em tổ chức frontend theo App Router của Next.js 16:
+
+\begin{lstlisting}[language=bash, caption=Frontend Structure]
+frontend/
+|-- src/
+|   |-- app/                    # App Router
+|   |   |-- (auth)/            # Auth group
+|   |   |   |-- login/
+|   |   |   |-- signup/
+|   |   |   `-- forgot-password/
+|   |   |-- (dashboard)/       # Dashboard group
+|   |   |   |-- dashboard/
+|   |   |   |-- profile/
+|   |   |   |-- flashcards/
+|   |   |   `-- speaking/
+|   |   `-- layout.tsx
+|   |-- components/            # React components
+|   |   |-- ui/               # Shadcn/ui components
+|   |   |-- auth/
+|   |   |-- flashcard/
+|   |   `-- speaking/
+|   |-- lib/                  # Utilities
+|   |   |-- api/             # API client
+|   |   |-- hooks/           # Custom hooks
+|   |   `-- utils/           # Helper functions
+|   `-- types/               # TypeScript types
+`-- public/                  # Static assets
+\end{lstlisting}
+
+\subsection{Xây dựng Component Library}
+
+\subsubsection{Shadcn/ui Integration}
+
+Em tích hợp Shadcn/ui để có bộ components đẹp và accessible:
+
+\begin{table}[H]
+\centering
+\caption{Shadcn/ui Components Sử Dụng}
+\label{table:shadcn-components}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Component} & \textbf{Sử Dụng Trong} \\
+\midrule
+Button & Tất cả các forms và actions \\
+Input, Textarea & Forms nhập liệu \\
+Card & Hiển thị flashcards, scenarios \\
+Dialog & Modals cho create/edit \\
+Drawer & Side panels cho settings \\
+Toast & Notifications \\
+Progress & Loading states \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Triển khai Authentication Flow}
+
+\subsubsection{Auth Context và Protected Routes}
+
+Em xây dựng Auth Context để quản lý trạng thái đăng nhập:
+
+\begin{lstlisting}[language=TypeScript, caption=Auth Context]
+// lib/contexts/auth-context.tsx
+export const AuthContext = createContext<AuthContextType>({
+  user: null,
+  loading: true,
+  login: async () => {},
+  logout: async () => {},
+  signup: async () => {},
+});
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Check if user is logged in
+    const token = localStorage.getItem('idToken');
+    if (token) {
+      // Verify token and get user info
+      verifyToken(token).then(setUser);
+    }
+    setLoading(false);
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, logout, signup }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+\end{lstlisting}
+
+\subsection{Triển khai các trang chính}
+
+\subsubsection{Landing Page và Authentication}
+
+Nhóm màn hình này thể hiện luồng người dùng từ trang giới thiệu đến đăng nhập và khôi phục mật khẩu.
+
+\lexiuifigure{01-landing-hero.png}{Trang chủ Lexi với thông điệp giới thiệu sản phẩm và điểm vào đăng nhập.}
+\lexiuifigure{02-auth-login.png}{Màn hình đăng nhập tài khoản.}
+\lexiuifigure{03-auth-signup.png}{Màn hình đăng ký tài khoản.}
+\lexiuifigure{04-auth-forgot-password.png}{Màn hình quên mật khẩu.}
+\lexiuifigure{05-auth-reset-password.png}{Màn hình đặt lại mật khẩu.}
+
+\subsubsection{Dashboard và Onboarding}
+
+Sau khi đăng nhập, người dùng được đưa đến dashboard và chuỗi onboarding để cá nhân hóa trải nghiệm học tập.
+
+\lexiuifigure{06-dashboard-overview.png}{Dashboard tổng quan sau khi người dùng đăng nhập.}
+\lexiuifigure{07-profile-settings.png}{Trang quản lý hồ sơ cá nhân.}
+\lexiuifigure{08-onboarding-name.png}{Bước nhập họ tên trong luồng onboarding.}
+\lexiuifigure{09-onboarding-level.png}{Bước tự đánh giá trình độ tiếng Anh.}
+\lexiuifigure{10-onboarding-goal.png}{Bước chọn mục tiêu học tập cá nhân hóa.}
+
+\subsubsection{Flashcard System}
+
+Nhóm màn hình này mô tả luồng học từ vựng và ôn tập theo mức độ ghi nhớ.
+
+\lexiuifigure{14-flashcard-overview.png}{Trang luyện từ vựng với thống kê và danh sách thẻ cần ôn.}
+\lexiuifigure{15-flashcard-review.png}{Màn hình ôn tập flashcard và chấm mức độ ghi nhớ.}
+
+\subsection{Tích hợp API Client}
+
+\subsubsection{API Client với Axios}
+
+Em xây dựng API client với Axios và interceptors:
+
+\begin{lstlisting}[language=TypeScript, caption=API Client]
+// lib/api/client.ts
+const apiClient = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  timeout: 10000,
+});
+
+// Request interceptor - add auth token
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('idToken');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Response interceptor - handle errors
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      // Token expired, try to refresh
+      await refreshToken();
+    }
+    return Promise.reject(error);
+  }
+);
+\end{lstlisting}
+
+\subsection{State Management}
+
+\subsubsection{React Query cho Server State}
+
+Em sử dụng React Query để quản lý server state:
+
+\begin{lstlisting}[language=TypeScript, caption=React Query Hook]
+// lib/hooks/use-flashcards.ts
+export function useFlashcards() {
+  return useQuery({
+    queryKey: ['flashcards'],
+    queryFn: async () => {
+      const response = await apiClient.get('/flashcards');
+      return response.data;
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+}
+
+export function useReviewFlashcard() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ cardId, rating }) => {
+      const response = await apiClient.post(
+        `/flashcards/${cardId}/review`,
+        { rating }
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      // Invalidate flashcards query to refetch
+      queryClient.invalidateQueries(['flashcards']);
+    },
+  });
+}
+\end{lstlisting}
+
+\subsubsection{Zustand cho Client State}
+
+Em sử dụng Zustand cho global client state:
+
+\begin{lstlisting}[language=TypeScript, caption=Zustand Store]
+// lib/stores/speaking-store.ts
+export const useSpeakingStore = create<SpeakingStore>((set) => ({
+  isRecording: false,
+  messages: [],
+  currentSession: null,
+  
+  startRecording: () => set({ isRecording: true }),
+  stopRecording: () => set({ isRecording: false }),
+  
+  addMessage: (message) => set((state) => ({
+    messages: [...state.messages, message]
+  })),
+  
+  setSession: (session) => set({ currentSession: session }),
+}));
+\end{lstlisting}
+
+\subsection{Responsive Design}
+
+\subsubsection{Mobile-First Approach}
+
+Em áp dụng mobile-first approach với Tailwind CSS:
+
+\begin{lstlisting}[language=TypeScript, caption=Responsive Component]
+// components/flashcard/flashcard-card.tsx
+export function FlashcardCard({ card }: { card: Flashcard }) {
+  return (
+    <Card className="w-full max-w-md mx-auto">
+      <CardHeader className="space-y-2 sm:space-y-4">
+        <CardTitle className="text-xl sm:text-2xl">
+          {card.front}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-base sm:text-lg">{card.back}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <Button variant="destructive">Again</Button>
+          <Button variant="secondary">Hard</Button>
+          <Button variant="default">Good</Button>
+          <Button variant="success">Easy</Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+\end{lstlisting}
+
+\subsection{Kết quả đạt được}
+
+Sau giai đoạn phát triển frontend, nhóm em đã:
+
+\begin{itemize}
+    \item \textbf{Xây dựng 40+ React components:} Tái sử dụng cao, type-safe với TypeScript
+    \item \textbf{Triển khai 15+ pages:} Bao gồm auth, dashboard, flashcard, speaking, admin
+    \item \textbf{Tích hợp API hoàn chỉnh:} Với error handling, loading states, optimistic updates
+    \item \textbf{Responsive design:} Hoạt động tốt trên mobile, tablet, desktop
+    \item \textbf{Performance optimization:} Lighthouse score > 90, First Contentful Paint < 1.5s
+\end{itemize}
+
+\subsection{Thách thức và giải pháp}
+
+\subsubsection{Next.js App Router mới}
+
+Thách thức đầu tiên của giai đoạn phát triển frontend là làm quen với Next.js App Router, một tính năng tương đối mới trong Next.js. Nguyên nhân là nhóm em quen thuộc với Pages Router cũ, và App Router có cách tiếp cận hoàn toàn khác với file-based routing, layouts, và server components.
+
+Ảnh hưởng của vấn đề này là quá trình phát triển ban đầu bị chậm lại, nhóm phải dành thời gian để học cách sử dụng App Router, hiểu rõ sự khác biệt giữa server components và client components, và cách organize code theo cách mới.
+
+Để giải quyết, nhóm em đã đọc kỹ documentation của Next.js về App Router, đặc biệt là phần về routing, layouts, và data fetching. Em cũng tham khảo các ví dụ thực tế từ Next.js examples repository. Hơn nữa, em thực hành bằng cách xây dựng các trang đơn giản trước, sau đó dần dần phức tạp hơn.
+
+Bài học rút ra là tầm quan trọng của việc cập nhật kiến thức khi các framework phát triển. Mặc dù App Router ban đầu có vẻ phức tạp, nhưng nó mang lại nhiều lợi ích như tối ưu hóa hiệu suất tốt hơn, server components, và cách organize code rõ ràng hơn. Việc đầu tư thời gian để học các tính năng mới sẽ mang lại lợi ích dài hạn.
+
+\subsubsection{State management phức tạp}
+
+Thách thức thứ hai là quản lý state phức tạp trong ứng dụng. Nguyên nhân là ứng dụng Lexi có nhiều loại state khác nhau: server state (dữ liệu từ API), client state (UI state), và cache state. Việc quản lý tất cả các loại state này một cách hiệu quả là một thách thức.
+
+Ảnh hưởng của vấn đề này là nếu không quản lý state đúng cách, có thể xảy ra các vấn đề như data inconsistency, unnecessary re-renders, hoặc memory leaks. Điều này ảnh hưởng đến hiệu suất và trải nghiệm người dùng.
+
+Để giải quyết, nhóm em đã áp dụng một chiến lược state management phân tầng. Đối với server state (dữ liệu từ API), em sử dụng React Query, một thư viện chuyên biệt cho việc quản lý server state. React Query tự động handle caching, refetching, và synchronization. Đối với client state (UI state như modal open/close), em sử dụng Zustand, một thư viện state management nhẹ và dễ sử dụng. Cách tiếp cận này giúp tách biệt concerns và làm cho code dễ bảo trì hơn.
+
+Bài học từ thách thức này là tầm quan trọng của việc chọn đúng công cụ cho từng loại state. Không nên cố gắng sử dụng một công cụ duy nhất cho tất cả các loại state, mà nên chọn công cụ phù hợp nhất cho từng trường hợp. Hơn nữa, việc tách biệt server state và client state giúp code dễ hiểu và bảo trì hơn.
+
+\subsubsection{TypeScript types cho API}
+
+Thách thức thứ ba là tạo TypeScript types cho các API responses. Nguyên nhân là khi backend thay đổi API response format, frontend types cũng cần được cập nhật, và việc làm này thủ công rất dễ xảy ra lỗi.
+
+Ảnh hưởng của vấn đề này là có thể xảy ra type mismatches, dẫn đến runtime errors hoặc bugs khó phát hiện. Hơn nữa, việc maintain types thủ công tốn thời gian và dễ xảy ra lỗi.
+
+Để giải quyết, nhóm em đã sử dụng OpenAPI specification để định nghĩa API contracts. Sau đó, em sử dụng công cụ code generation (như openapi-generator) để tự động generate TypeScript types từ OpenAPI spec. Cách tiếp cận này đảm bảo types luôn đồng bộ với API definition, và giảm công việc thủ công.
+
+Bài học rút ra là tầm quan trọng của việc sử dụng code generation khi có thể. Thay vì maintain types thủ công, nên sử dụng tools để tự động generate từ source of truth (trong trường hợp này là OpenAPI spec). Điều này giảm lỗi, tiết kiệm thời gian, và đảm bảo consistency.
+
+\subsubsection{Performance optimization}
+
+Thách thức cuối cùng của giai đoạn này là tối ưu hóa hiệu suất frontend. Nguyên nhân là khi ứng dụng phát triển, số lượng components, pages, và dependencies tăng lên, dẫn đến bundle size lớn và page load time chậm.
+
+Ảnh hưởng của vấn đề này là người dùng sẽ trải nghiệm page load time chậm, đặc biệt là trên các kết nối mạng chậm hoặc thiết bị yếu. Điều này ảnh hưởng đến trải nghiệm người dùng và có thể dẫn đến bounce rate cao.
+
+Để giải quyết, nhóm em đã áp dụng nhiều kỹ thuật tối ưu hóa. Trước tiên, em sử dụng code splitting để chia bundle thành các phần nhỏ hơn, chỉ load những gì cần thiết. Thứ hai, em sử dụng lazy loading cho các components không cần thiết ngay lập tức. Thứ ba, em tối ưu hóa images bằng cách sử dụng Next.js Image component, tự động resize và compress images. Cuối cùng, em monitor performance bằng cách sử dụng Next.js built-in analytics.
+
+Bài học từ thách thức này là tầm quan trọng của việc tối ưu hóa hiệu suất từ sớm, không phải chỉ khi có vấn đề. Việc áp dụng các kỹ thuật tối ưu hóa như code splitting, lazy loading, và image optimization từ đầu sẽ giúp ứng dụng duy trì hiệu suất tốt khi phát triển. Hơn nữa, việc monitor performance liên tục giúp phát hiện các vấn đề sớm.
+
+\section{Giai đoạn 5: Tích hợp AI và Voice Processing}
+
+\subsection{Mục tiêu giai đoạn}
+
+Giai đoạn này tập trung vào việc tích hợp các dịch vụ AI của AWS:
+
+\begin{itemize}
+    \item Tích hợp Amazon Bedrock cho AI conversation
+    \item Tích hợp Amazon Transcribe cho speech-to-text
+    \item Tích hợp Amazon Polly cho text-to-speech
+    \item Xây dựng luồng speaking practice end-to-end
+\end{itemize}
+
+\subsection{Tích hợp Amazon Bedrock}
+
+\subsubsection{Lựa chọn Foundation Model}
+
+Em so sánh và lựa chọn giữa các models:
+
+\begin{table}[H]
+\centering
+\caption{So Sánh Foundation Models}
+\label{table:foundation-models}
+\begin{tabularx}{\textwidth}{l X l l}
+\toprule
+\textbf{Model} & \textbf{Ưu Điểm} & \textbf{Chi Phí} & \textbf{Lựa Chọn} \\
+\midrule
+Claude 3 Sonnet & Chất lượng cao, context dài & Cao & Không \\
+Claude 3 Haiku & Nhanh, chi phí thấp & Trung bình & Có \\
+Nova Lite & Rất nhanh, rất rẻ & Thấp & Có \\
+Nova Pro & Cân bằng tốt & Trung bình & Có \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Em quyết định sử dụng \textbf{Claude 3 Haiku} cho AI Tutor và \textbf{Nova Lite} cho Speaking Practice để tối ưu chi phí.
+
+\subsubsection{Prompt Engineering}
+
+Em xây dựng system prompts được cá nhân hóa theo trình độ người học:
+
+\begin{lstlisting}[language=Python, caption=Prompt Engineering]
+# infrastructure/services/bedrock_service.py
+def build_system_prompt(self, scenario, user_profile):
+    level_instructions = {
+        'beginner': """
+            - Use simple vocabulary and short sentences
+            - Speak slowly and clearly
+            - Provide translations when needed
+            - Be very patient and encouraging
+        """,
+        'intermediate': """
+            - Use everyday vocabulary
+            - Introduce some idioms and expressions
+            - Correct mistakes gently
+            - Encourage more complex sentences
+        """,
+        'advanced': """
+            - Use advanced vocabulary
+            - Discuss abstract topics
+            - Challenge with complex grammar
+            - Provide nuanced feedback
+        """
+    }
+    
+    return f"""
+    You are an English tutor helping a {user_profile.level} learner.
+    
+    Scenario: {scenario.title}
+    Context: {scenario.description}
+    
+    Instructions:
+    {level_instructions[user_profile.level]}
+    
+    Your goal is to help the learner practice speaking naturally
+    while staying in character for this scenario.
+    """
+\end{lstlisting}
+
+\subsubsection{Streaming Response}
+
+Em triển khai streaming response để cải thiện UX:
+
+\begin{lstlisting}[language=Python, caption=Bedrock Streaming]
+def generate_response_stream(self, messages, system_prompt):
+    response = self.bedrock_client.converse_stream(
+        modelId='anthropic.claude-3-haiku-20240307-v1:0',
+        messages=messages,
+        system=[{'text': system_prompt}],
+        inferenceConfig={
+            'maxTokens': 500,
+            'temperature': 0.7,
+        }
+    )
+    
+    # Stream tokens back to client
+    for event in response['stream']:
+        if 'contentBlockDelta' in event:
+            delta = event['contentBlockDelta']['delta']
+            if 'text' in delta:
+                yield delta['text']
+\end{lstlisting}
+
+\subsection{Tích hợp Amazon Transcribe}
+
+\subsubsection{Speech-to-Text Pipeline}
+
+Em xây dựng pipeline chuyển đổi audio thành text:
+
+\begin{enumerate}
+    \item Client ghi âm và gửi audio blob qua WebSocket
+    \item Lambda nhận audio, upload lên S3
+    \item Gọi Transcribe StartTranscriptionJob
+    \item Poll job status cho đến khi hoàn thành
+    \item Lấy transcript từ S3
+    \item Trả về text cho client
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, caption=Transcribe Integration]
+# infrastructure/services/transcribe_service.py
+def transcribe_audio(self, audio_s3_uri):
+    job_name = f'transcribe-{uuid.uuid4()}'
+    
+    # Start transcription job
+    self.transcribe_client.start_transcription_job(
+        TranscriptionJobName=job_name,
+        Media={'MediaFileUri': audio_s3_uri},
+        MediaFormat='webm',
+        LanguageCode='en-US',
+        Settings={
+            'ShowSpeakerLabels': False,
+            'MaxSpeakerLabels': 1
+        }
+    )
+    
+    # Wait for completion
+    while True:
+        status = self.transcribe_client.get_transcription_job(
+            TranscriptionJobName=job_name
+        )
+        if status['TranscriptionJob']['TranscriptionJobStatus'] in [
+            'COMPLETED', 'FAILED'
+        ]:
+            break
+        time.sleep(2)
+    
+    # Get transcript
+    transcript_uri = status['TranscriptionJob']['Transcript'][
+        'TranscriptFileUri'
+    ]
+    transcript = requests.get(transcript_uri).json()
+    
+    return transcript['results']['transcripts'][0]['transcript']
+\end{lstlisting}
+
+\subsection{Tích hợp Amazon Polly}
+
+\subsubsection{Text-to-Speech Pipeline}
+
+Em triển khai pipeline chuyển text thành audio:
+
+\begin{lstlisting}[language=Python, caption=Polly Integration]
+# infrastructure/services/polly_service.py
+def synthesize_speech(self, text, voice_id='Joanna'):
+    response = self.polly_client.synthesize_speech(
+        Text=text,
+        OutputFormat='mp3',
+        VoiceId=voice_id,
+        Engine='neural',  # Neural voices sound more natural
+        LanguageCode='en-US'
+    )
+    
+    # Upload audio to S3
+    audio_key = f'audio/{uuid.uuid4()}.mp3'
+    self.s3_client.put_object(
+        Bucket=self.audio_bucket,
+        Key=audio_key,
+        Body=response['AudioStream'].read(),
+        ContentType='audio/mpeg'
+    )
+    
+    # Generate presigned URL
+    audio_url = self.s3_client.generate_presigned_url(
+        'get_object',
+        Params={'Bucket': self.audio_bucket, 'Key': audio_key},
+        ExpiresIn=3600
+    )
+    
+    return audio_url
+\end{lstlisting}
+
+\subsection{Xây dựng Speaking Practice Flow}
+
+\subsubsection{End-to-End Flow}
+
+Em xây dựng luồng speaking practice hoàn chỉnh:
+
+\begin{enumerate}
+    \item User chọn scenario và bắt đầu session
+    \item AI gửi câu mở đầu (text + audio)
+    \item User ghi âm và gửi response
+    \item System transcribe audio thành text
+    \item AI phân tích và tạo response
+    \item System synthesize response thành audio
+    \item Gửi response (text + audio) về client
+    \item Lặp lại cho đến khi kết thúc session
+\end{enumerate}
+
+\subsubsection{Giao diện Speaking Practice}
+
+Những màn hình dưới đây mô tả một phiên luyện nói từ lúc chọn lộ trình đến khi trao đổi với AI.
+
+\lexiuifigure{11-speaking-roadmap.png}{Lộ trình luyện nói theo chủ đề và cấp độ.}
+\lexiuifigure{12-speaking-scenario-setup-drawer.png}{Bảng thiết lập kịch bản luyện nói trước khi bắt đầu.}
+\lexiuifigure{13-speaking-session.png}{Luồng hội thoại luyện nói với AI tutor.}
+
+\subsection{Tối ưu hóa chi phí AI}
+
+\subsubsection{Caching Strategy}
+
+Em áp dụng các chiến lược để giảm chi phí:
+
+\begin{itemize}
+    \item \textbf{Prompt Caching:} Cache system prompts để giảm tokens
+    \item \textbf{Response Caching:} Cache common responses
+    \item \textbf{Model Selection:} Sử dụng model rẻ hơn cho simple tasks
+    \item \textbf{Token Limiting:} Giới hạn max tokens cho mỗi response
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Chi Phí AI Services}
+\label{table:ai-costs}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Service} & \textbf{Pricing} & \textbf{Chi Phí/Session} \\
+\midrule
+Bedrock (Nova Lite) & \$0.06/1M input tokens, \$0.24/1M output & \$0.01 \\
+Transcribe & \$0.024/minute & \$0.05 \\
+Polly (Neural) & \$16/1M characters & \$0.02 \\
+\midrule
+\textbf{Total} & & \textbf{\$0.08/session} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kết quả đạt được}
+
+Sau giai đoạn tích hợp AI, nhóm em đã:
+
+\begin{itemize}
+    \item \textbf{Tích hợp 3 AI services:} Bedrock, Transcribe, Polly hoạt động ổn định
+    \item \textbf{Xây dựng speaking practice:} End-to-end flow với latency < 5s
+    \item \textbf{Cá nhân hóa AI responses:} Theo trình độ và mục tiêu người học
+    \item \textbf{Tối ưu chi phí:} < \$0.10 per speaking session
+    \item \textbf{Natural conversation:} AI responses tự nhiên, phù hợp context
+\end{itemize}
+
+\subsection{Thách thức và giải pháp}
+
+\subsubsection{Transcribe latency cao}
+
+Thách thức đầu tiên của giai đoạn tích hợp AI là latency cao khi sử dụng Amazon Transcribe. Nguyên nhân là Transcribe cần xử lý audio file, chuyển đổi thành text, điều này mất thời gian. Nếu sử dụng batch transcription, latency có thể lên đến vài giây, ảnh hưởng đến trải nghiệm real-time.
+
+Ảnh hưởng của vấn đề này là trong speaking practice, người dùng sẽ phải chờ lâu để nhận được phản hồi từ AI, làm cho trải nghiệm cảm thấy chậm và không tự nhiên.
+
+Để giải quyết, nhóm em đã chuyển sang sử dụng streaming transcription thay vì batch transcription. Streaming transcription cho phép xử lý audio theo từng chunk, giảm latency đáng kể. Em cũng tối ưu hóa audio format bằng cách sử dụng codec phù hợp (như Opus) để giảm kích thước file mà vẫn duy trì chất lượng. Hơn nữa, em implement caching để tránh transcribe lại audio giống nhau.
+
+Bài học rút ra là tầm quan trọng của việc chọn đúng API cho từng use case. Batch transcription phù hợp cho các tác vụ không yêu cầu real-time, nhưng streaming transcription tốt hơn cho real-time applications. Hơn nữa, việc tối ưu hóa input data (audio format) có thể giúp giảm latency đáng kể.
+
+\subsubsection{AI responses không phù hợp}
+
+Thách thức thứ hai là AI responses không luôn phù hợp với yêu cầu của ứng dụng. Nguyên nhân là các mô hình AI là general-purpose, và cần phải được hướng dẫn cụ thể thông qua prompts để tạo ra responses phù hợp với context của ứng dụng.
+
+Ảnh hưởng của vấn đề này là AI có thể tạo ra responses không liên quan, không phù hợp với trình độ người học, hoặc không theo đúng format mong muốn. Điều này ảnh hưởng đến chất lượng của learning experience.
+
+Để giải quyết, nhóm em đã áp dụng các kỹ thuật prompt engineering. Trước tiên, em viết system prompts chi tiết, mô tả rõ ràng vai trò của AI, context, và các constraints. Thứ hai, em thêm examples vào prompts để giúp AI hiểu rõ hơn về format và style mong muốn. Thứ ba, em test prompts với nhiều scenarios khác nhau để đảm bảo chúng hoạt động tốt. Cuối cùng, em liên tục refine prompts dựa trên feedback từ users.
+
+Bài học từ thách thức này là tầm quan trọng của prompt engineering. Chất lượng của AI responses phụ thuộc rất nhiều vào chất lượng của prompts. Việc dành thời gian để viết prompts tốt, test, và refine sẽ dẫn đến kết quả tốt hơn. Hơn nữa, prompt engineering là một kỹ năng cần được phát triển liên tục khi có các mô hình mới hoặc yêu cầu mới.
+
+\subsubsection{Chi phí AI cao}
+
+Thách thức thứ ba là chi phí sử dụng các dịch vụ AI cao. Nguyên nhân là các mô hình AI tiên tiến (như Claude) có chi phí cao, và nếu ứng dụng có nhiều users, chi phí tổng cộng có thể rất lớn.
+
+Ảnh hưởng của vấn đề này là nếu chi phí quá cao, dự án có thể không khả thi về mặt kinh tế. Nhóm phải tìm cách giảm chi phí mà không ảnh hưởng quá nhiều đến chất lượng.
+
+Để giải quyết, nhóm em đã áp dụng nhiều chiến lược tối ưu hóa chi phí. Trước tiên, em chọn các mô hình rẻ hơn cho các use cases không yêu cầu chất lượng cao nhất. Ví dụ, cho flashcard generation, em sử dụng Nova thay vì Claude. Thứ hai, em implement caching để tránh gọi API lặp lại cho cùng một request. Thứ ba, em limit số tokens được sử dụng bằng cách thiết lập \texttt{max\_tokens} parameter. Cuối cùng, em monitor chi phí liên tục và điều chỉnh strategy khi cần thiết.
+
+Bài học rút ra là tầm quan trọng của việc cân bằng giữa chất lượng và chi phí. Không phải lúc nào cũng cần sử dụng mô hình tốt nhất, mà nên chọn mô hình phù hợp nhất cho từng use case. Hơn nữa, việc implement caching và limit tokens có thể giảm chi phí đáng kể mà không ảnh hưởng nhiều đến chất lượng.
+
+\subsubsection{Audio quality thấp}
+
+Thách thức cuối cùng của giai đoạn này là chất lượng audio thấp khi sử dụng Amazon Polly. Nguyên nhân là Polly có các voice khác nhau với chất lượng khác nhau, và nếu chọn voice không phù hợp hoặc không tối ưu hóa audio encoding, chất lượng có thể bị ảnh hưởng.
+
+Ảnh hưởng của vấn đề này là người dùng sẽ nghe được audio có chất lượng thấp, không tự nhiên, ảnh hưởng đến trải nghiệm learning.
+
+Để giải quyết, nhóm em đã chọn sử dụng Neural voices của Polly thay vì Standard voices. Neural voices có chất lượng cao hơn, nghe tự nhiên hơn. Em cũng tối ưu hóa audio encoding bằng cách chọn format phù hợp (như MP3 với bitrate cao). Hơn nữa, em test các voice khác nhau với users để chọn voice phù hợp nhất.
+
+Bài học từ thách thức này là tầm quan trọng của việc chọn đúng options khi sử dụng các dịch vụ AWS. Mặc dù Standard voices rẻ hơn, nhưng Neural voices mang lại trải nghiệm tốt hơn. Việc cân bằng giữa chi phí và chất lượng là quan trọng, nhưng không nên quá tiết kiệm nếu điều đó ảnh hưởng đến trải nghiệm người dùng.
+
+\section{Giai đoạn 6: Kiểm thử, triển khai và hoàn thiện}
+
+\subsection{Mục tiêu giai đoạn}
+
+Giai đoạn cuối tập trung vào việc đảm bảo chất lượng và triển khai production:
+
+\begin{itemize}
+    \item Thực hiện kiểm thử toàn diện (unit, integration, E2E)
+    \item Triển khai lên môi trường production
+    \item Thiết lập monitoring và alerting
+    \item Tối ưu hóa performance và chi phí
+    \item Hoàn thiện tài liệu và báo cáo
+\end{itemize}
+
+\subsection{Chiến lược kiểm thử}
+
+\subsubsection{Test Pyramid}
+
+Em áp dụng test pyramid với 3 levels:
+
+\begin{table}[H]
+\centering
+\caption{Test Strategy}
+\label{table:test-strategy}
+\begin{tabularx}{\textwidth}{l X l l}
+\toprule
+\textbf{Level} & \textbf{Mô Tả} & \textbf{Số Lượng} & \textbf{Coverage} \\
+\midrule
+Unit Tests & Test từng function độc lập & 100+ & 80\% \\
+Integration Tests & Test tích hợp giữa components & 30+ & 60\% \\
+E2E Tests & Test toàn bộ user flows & 10+ & Critical paths \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Unit Testing}
+
+Em viết unit tests cho business logic:
+
+\begin{lstlisting}[language=Python, caption=Unit Test Example]
+# tests/unit/test_srs_service.py
+class TestSRSService:
+    def test_calculate_next_review_again(self):
+        service = SRSService()
+        card = Flashcard(interval=6, ease_factor=2.5)
+        result = service.calculate_next_review(card, rating=1)
+        assert result.interval == 1
+        assert result.ease_factor < 2.5
+    
+    def test_calculate_next_review_good(self):
+        service = SRSService()
+        card = Flashcard(interval=6, ease_factor=2.5)
+        result = service.calculate_next_review(card, rating=3)
+        assert result.interval == 15
+\end{lstlisting}
+
+\subsubsection{Integration Testing}
+
+Em viết integration tests cho API endpoints:
+
+\begin{lstlisting}[language=Python, caption=Integration Test]
+# tests/integration/test_flashcard_api.py
+class TestFlashcardAPI:
+    def test_create_and_review_flashcard(self):
+        # Create flashcard
+        response = client.post('/flashcards', json={
+            'front': 'Hello',
+            'back': 'Xin chào'
+        })
+        assert response.status_code == 201
+        card_id = response.json()['id']
+        
+        # Review flashcard
+        response = client.post(f'/flashcards/{card_id}/review', 
+            json={'rating': 3}
+        )
+        assert response.status_code == 200
+        assert response.json()['interval'] > 0
+\end{lstlisting}
+
+\subsubsection{E2E Testing}
+
+Em viết E2E tests cho critical user flows:
+
+\begin{lstlisting}[language=TypeScript, caption=E2E Test với Playwright]
+// tests/e2e/auth-flow.spec.ts
+test('user can sign up and login', async ({ page }) => {
+  // Sign up
+  await page.goto('/signup');
+  await page.fill('[name="email"]', 'test@example.com');
+  await page.fill('[name="password"]', 'Password123!');
+  await page.click('button[type="submit"]');
+  
+  // Should redirect to dashboard
+  await expect(page).toHaveURL('/dashboard');
+  
+  // Logout
+  await page.click('[data-testid="logout-button"]');
+  
+  // Login again
+  await page.goto('/login');
+  await page.fill('[name="email"]', 'test@example.com');
+  await page.fill('[name="password"]', 'Password123!');
+  await page.click('button[type="submit"]');
+  
+  // Should be logged in
+  await expect(page).toHaveURL('/dashboard');
+});
+\end{lstlisting}
+
+\subsection{Triển khai Production}
+
+\subsubsection{CI/CD Pipeline}
+
+Em thiết lập CI/CD pipeline với GitHub Actions:
+
+\begin{lstlisting}[language=yaml, caption=GitHub Actions Workflow]
+# .github/workflows/deploy.yml
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run tests
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pytest tests/
+  
+  deploy-backend:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy with SAM
+        run: |
+          cd backend
+          sam build
+          sam deploy --no-confirm-changeset
+  
+  deploy-frontend:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy to Amplify
+        run: |
+          cd frontend
+          npm install
+          npm run build
+          # Amplify auto-deploys on push to main
+\end{lstlisting}
+
+\subsubsection{Infrastructure as Code}
+
+Em quản lý toàn bộ infrastructure bằng AWS SAM:
+
+\begin{lstlisting}[language=yaml, caption=SAM Template Excerpt]
+# backend/template.yaml
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref LexiTable
+        USER_POOL_ID: !Ref UserPool
+
+Resources:
+  # DynamoDB Table
+  LexiTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+  
+  # Lambda Functions
+  FlashcardListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: interfaces.handlers.flashcard_handler.list_handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /flashcards
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuthorizer
+\end{lstlisting}
+
+\subsection{Monitoring và Alerting}
+
+\subsubsection{CloudWatch Dashboards}
+
+Em tạo CloudWatch dashboards để theo dõi metrics:
+
+\begin{itemize}
+    \item \textbf{API Metrics:} Request count, latency, error rate
+    \item \textbf{Lambda Metrics:} Invocations, duration, errors, throttles
+    \item \textbf{DynamoDB Metrics:} Read/write capacity, throttles
+    \item \textbf{Cost Metrics:} Daily cost breakdown by service
+\end{itemize}
+
+\subsubsection{CloudWatch Alarms}
+
+Em thiết lập alarms cho các metrics quan trọng:
+
+\begin{table}[H]
+\centering
+\caption{CloudWatch Alarms}
+\label{table:cloudwatch-alarms}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Alarm} & \textbf{Condition} & \textbf{Action} \\
+\midrule
+High Error Rate & Error rate > 5\% for 5 minutes & Send SNS notification \\
+High Latency & P99 latency > 2s for 5 minutes & Send SNS notification \\
+Lambda Throttles & Throttles > 10 in 5 minutes & Send SNS notification \\
+High Cost & Daily cost > \$10 & Send email alert \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Rà soát cấu hình triển khai}
+
+\subsubsection{Kiểm tra cấu hình bằng AWS CLI}
+
+Trong quá trình làm việc, em dùng AWS CLI để kiểm tra nhanh toàn bộ cấu hình triển khai của Lexi thay vì chỉ nhìn file cấu hình cục bộ. Cách này giúp xác nhận đúng môi trường đang được dùng trong thực tế:
+
+\begin{itemize}
+    \item \textbf{Frontend:} Triển khai trên AWS Amplify với ứng dụng \texttt{lexife}, nhánh production là \texttt{main}, trạng thái \texttt{SUCCEED}
+    \item \textbf{Build spec:} Sử dụng \texttt{pnpm install} và \texttt{pnpm build}, phù hợp với Next.js
+    \item \textbf{Environment variables:} Bao gồm \texttt{NEXT\_PUBLIC\_API\_URL}, \texttt{NEXT\_PUBLIC\_WS\_URL}, \texttt{NEXT\_PUBLIC\_AWS\_REGION}, Cognito IDs
+    \item \textbf{Backend Lambda:} Chạy Python 3.12, memory 128-256 MB, timeout 3-30s tùy chức năng
+    \item \textbf{DynamoDB:} Bảng \texttt{LexiApp} với On-Demand billing mode
+    \item \textbf{S3 Bucket:} \texttt{lexi-be-speakingaudiobucket-aay4mzms6hjd} cho audio files
+    \item \textbf{Cognito:} User Pool \texttt{ap-southeast-1\_I9ri7n518}, App Client \texttt{2ldrbcns1pqk6llkum42n50rqi}
+\end{itemize}
+
+Nhờ rà soát cấu hình theo cách này, em có thể mô tả chính xác kiến trúc triển khai của Lexi thay vì chỉ mô tả chung chung.
+
+\subsection{Giao diện quản trị}
+
+Phần quản trị giúp theo dõi người học và chỉnh sửa kịch bản luyện nói.
+
+\lexiuifigure{16-admin-dashboard.png}{Bảng điều khiển quản trị tổng quan.}
+\lexiuifigure{17-admin-users.png}{Trang quản lý người dùng.}
+\lexiuifigure{18-admin-scenarios.png}{Trang quản lý kịch bản luyện nói.}
+\lexiuifigure{19-admin-scenario-edit-drawer.png}{Biểu mẫu chỉnh sửa kịch bản.}
+
+\subsection{Performance Optimization}
+
+\subsubsection{Backend Optimization}
+
+Em áp dụng các kỹ thuật tối ưu:
+
+\begin{itemize}
+    \item \textbf{Lambda Layers:} Tách dependencies ra layers để giảm cold start
+    \item \textbf{Connection Pooling:} Reuse DynamoDB connections
+    \item \textbf{Caching:} Cache common queries với TTL
+    \item \textbf{Batch Operations:} Batch write/read khi có thể
+\end{itemize}
+
+\subsubsection{Frontend Optimization}
+
+\begin{itemize}
+    \item \textbf{Code Splitting:} Lazy load components
+    \item \textbf{Image Optimization:} Next.js Image component với WebP
+    \item \textbf{Bundle Size:} Tree shaking, remove unused code
+    \item \textbf{Caching:} Service worker cho offline support
+\end{itemize}
+
+\subsection{Kết quả đạt được}
+
+Sau giai đoạn kiểm thử và triển khai, nhóm em đã:
+
+\begin{itemize}
+    \item \textbf{Test Coverage:} 80\% unit tests, 60\% integration tests, 100\% critical paths
+    \item \textbf{Production Deployment:} Backend trên AWS Lambda, Frontend trên Amplify
+    \item \textbf{CI/CD Pipeline:} Tự động test và deploy khi push code
+    \item \textbf{Monitoring:} CloudWatch dashboards và alarms hoạt động
+    \item \textbf{Performance:} API latency < 500ms, page load < 2s, uptime 99.9\%
+    \item \textbf{Cost:} < \$50/tháng cho 100 active users
+\end{itemize}
+
+\subsection{Thách thức và giải pháp}
+
+\subsubsection{E2E tests không ổn định}
+
+Thách thức đầu tiên của giai đoạn kiểm thử là E2E tests không ổn định. Nguyên nhân là E2E tests phụ thuộc vào timing, network latency, và các yếu tố khác khó kiểm soát. Khi tests chạy, đôi khi chúng pass, đôi khi fail, mặc dù code không thay đổi.
+
+Ảnh hưởng của vấn đề này là nhóm không thể tin tưởng vào kết quả của E2E tests, dẫn đến việc phải chạy tests nhiều lần để xác nhận kết quả. Điều này làm chậm quá trình phát triển và giảm hiệu quả của CI/CD pipeline.
+
+Để giải quyết, nhóm em đã áp dụng nhiều kỹ thuật để làm cho tests ổn định hơn. Trước tiên, em thêm explicit waits thay vì implicit waits, chờ cho các elements cụ thể xuất hiện trước khi tương tác. Thứ hai, em implement retry logic để tự động retry các operations thất bại. Thứ ba, em cải thiện selectors bằng cách sử dụng data-testid attributes thay vì CSS selectors dễ thay đổi. Cuối cùng, em tách các tests thành các phần nhỏ hơn để dễ debug khi có lỗi.
+
+Bài học rút ra là tầm quan trọng của việc viết E2E tests tốt. Tests không ổn định gây nhiều vấn đề hơn là lợi ích. Việc sử dụng explicit waits, retry logic, và good selectors sẽ giúp tạo ra tests ổn định và đáng tin cậy.
+
+\subsubsection{Deployment failures}
+
+Thách thức thứ hai là các lỗi xảy ra trong quá trình deployment. Nguyên nhân là deployment là một quá trình phức tạp với nhiều bước, và nếu một bước thất bại, toàn bộ deployment có thể bị hỏng. Hơn nữa, nếu không có rollback strategy, lỗi có thể ảnh hưởng đến production.
+
+Ảnh hưởng của vấn đề này là downtime, users không thể sử dụng ứng dụng, và có thể mất dữ liệu nếu không xử lý đúng cách.
+
+Để giải quyết, nhóm em đã cải thiện error handling trong deployment pipeline. Trước tiên, em thêm validation steps để kiểm tra các điều kiện trước khi deploy. Thứ hai, em implement rollback strategy, cho phép quay lại phiên bản trước nếu deployment thất bại. Thứ ba, em thêm health checks sau deployment để xác nhận ứng dụng hoạt động đúng. Cuối cùng, em tạo runbooks chi tiết để hướng dẫn team cách xử lý các lỗi deployment.
+
+Bài học từ thách thức này là tầm quan trọng của việc lập kế hoạch cho failure scenarios. Deployment failures là điều không thể tránh khỏi, nhưng có thể được giảm thiểu và xử lý tốt hơn thông qua validation, rollback strategy, và health checks. Hơn nữa, việc có runbooks chi tiết giúp team xử lý các tình huống khẩn cấp nhanh chóng.
+
+\subsubsection{Monitoring quá nhiều metrics}
+
+Thách thức thứ ba là monitoring quá nhiều metrics, dẫn đến information overload. Nguyên nhân là khi bắt đầu monitoring, có xu hướng muốn monitor tất cả mọi thứ, dẫn đến quá nhiều metrics, alerts, và dashboards.
+
+Ảnh hưởng của vấn đề này là team bị overwhelmed bởi quá nhiều thông tin, dẫn đến việc bỏ qua các metrics quan trọng. Hơn nữa, quá nhiều alerts có thể dẫn đến alert fatigue, nơi team bỏ qua các alerts vì chúng quá nhiều.
+
+Để giải quyết, nhóm em đã tập trung vào các key metrics quan trọng nhất. Em xác định các metrics thực sự quan trọng cho business (như API latency, error rate, user count) và tập trung vào những metrics đó. Em cũng tạo các custom dashboards cho các roles khác nhau (developers, ops, management), mỗi dashboard hiển thị các metrics phù hợp với role đó. Cuối cùng, em thiết lập alerts chỉ cho các metrics quan trọng, với thresholds hợp lý.
+
+Bài học rút ra là tầm quan trọng của việc chọn đúng metrics để monitor. Thay vì monitor tất cả mọi thứ, nên tập trung vào các metrics thực sự quan trọng. Hơn nữa, việc tạo các custom dashboards cho các roles khác nhau giúp mỗi người nhìn thấy thông tin phù hợp với công việc của họ.
+
+\subsubsection{Chi phí CloudWatch Logs cao}
+
+Thách thức cuối cùng của giai đoạn này là chi phí CloudWatch Logs cao. Nguyên nhân là khi ứng dụng phát triển, số lượng logs tăng lên, dẫn đến chi phí CloudWatch Logs tăng. Nếu không kiểm soát, chi phí có thể trở nên rất lớn.
+
+Ảnh hưởng của vấn đề này là chi phí vận hành tăng, ảnh hưởng đến tính khả thi kinh tế của dự án.
+
+Để giải quyết, nhóm em đã áp dụng nhiều chiến lược tối ưu hóa chi phí. Trước tiên, em giảm log level trong production, chỉ log các messages quan trọng (ERROR, WARN) thay vì tất cả (DEBUG, INFO). Thứ hai, em filter logs để chỉ lưu trữ logs quan trọng. Thứ ba, em set retention policy để tự động xóa logs cũ sau một thời gian. Cuối cùng, em monitor chi phí CloudWatch Logs liên tục.
+
+Bài học từ thách thức này là tầm quan trọng của việc quản lý logs một cách có chiến lược. Logs là rất quan trọng cho debugging và monitoring, nhưng cũng có chi phí. Việc cân bằng giữa có đủ logs để debug và giảm chi phí là quan trọng. Hơn nữa, việc set retention policy giúp tự động dọn dẹp logs cũ, giảm chi phí lâu dài.
+
+\section{Bài học kinh nghiệm và đánh giá}
+
+\subsection{Bài học về kỹ thuật}
+
+\subsubsection{Kiến trúc và thiết kế}
+
+Qua quá trình thực hiện dự án, em rút ra những bài học quan trọng về kiến trúc:
+
+\begin{itemize}
+    \item \textbf{Clean Architecture đáng giá:} Tuy ban đầu mất thời gian thiết lập, nhưng Clean Architecture giúp code dễ test, dễ maintain và dễ mở rộng. Khi cần thay đổi database hoặc AI service, em chỉ cần sửa infrastructure layer mà không ảnh hưởng business logic.
+    
+    \item \textbf{Single-Table Design phức tạp nhưng hiệu quả:} DynamoDB Single-Table Design khó thiết kế ban đầu, nhưng giúp giảm latency và chi phí đáng kể. Em học được cách vẽ access patterns trước khi thiết kế schema.
+    
+    \item \textbf{Serverless không phải lúc nào cũng rẻ:} Cần tối ưu hóa cẩn thận để tránh chi phí cao. Em học được cách sử dụng DynamoDB On-Demand, Lambda với memory phù hợp, và caching để giảm chi phí.
+\end{itemize}
+
+\subsubsection{Phát triển và testing}
+
+\begin{itemize}
+    \item \textbf{Test-Driven Development hiệu quả:} Viết tests trước giúp em suy nghĩ rõ hơn về requirements và design. Khi refactor, tests giúp đảm bảo không làm hỏng existing functionality.
+    
+    \item \textbf{Integration tests quan trọng hơn unit tests:} Với serverless architecture, integration tests giúp phát hiện lỗi tích hợp giữa các services (Lambda, DynamoDB, Cognito) hiệu quả hơn unit tests.
+    
+    \item \textbf{Local development khó với serverless:} SAM local giúp test Lambda functions, nhưng không thể mô phỏng hoàn toàn AWS environment. Em học được cách sử dụng dev environment trên AWS thay vì chỉ local.
+\end{itemize}
+
+\subsubsection{AI và Machine Learning}
+
+\begin{itemize}
+    \item \textbf{Prompt engineering là kỹ năng quan trọng:} Chất lượng AI responses phụ thuộc nhiều vào prompt. Em học được cách viết system prompts rõ ràng, cung cấp examples, và iterate dựa trên feedback.
+    
+    \item \textbf{Model selection quan trọng:} Không phải lúc nào cũng cần model mạnh nhất. Nova Lite đủ tốt cho speaking practice và rẻ hơn Claude 3 nhiều. Em học được cách balance giữa quality và cost.
+    
+    \item \textbf{Streaming responses cải thiện UX:} Thay vì đợi toàn bộ response, streaming giúp user thấy progress và giảm perceived latency.
+\end{itemize}
+
+\subsection{Bài học về quy trình}
+
+\subsubsection{Làm việc nhóm}
+
+\begin{itemize}
+    \item \textbf{Communication là chìa khóa:} Daily standup và code review giúp team sync và phát hiện issues sớm. Em học được cách communicate technical decisions và trade-offs.
+    
+    \item \textbf{Git workflow quan trọng:} Feature branches, pull requests, và code review giúp maintain code quality. Em học được cách viết commit messages rõ ràng và resolve merge conflicts.
+    
+    \item \textbf{Documentation tiết kiệm thời gian:} Viết documentation ngay từ đầu giúp onboard members mới nhanh hơn và giảm câu hỏi lặp lại.
+\end{itemize}
+
+\subsubsection{Project management}
+
+\begin{itemize}
+    \item \textbf{Agile methodology hiệu quả:} Sprint planning, daily standups, và retrospectives giúp team adapt với changes và deliver incrementally.
+    
+    \item \textbf{Prioritization quan trọng:} Không thể làm tất cả mọi thứ. Em học được cách prioritize features dựa trên value và effort, focus vào MVP trước.
+    
+    \item \textbf{Technical debt cần quản lý:} Đôi khi cần trade-off giữa speed và quality. Quan trọng là track technical debt và allocate time để fix.
+\end{itemize}
+
+\subsection{Những thách thức lớn nhất}
+
+\begin{table}[H]
+\centering
+\caption{Top 5 Thách Thức và Cách Giải Quyết}
+\label{table:top-challenges}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Thách Thức} & \textbf{Impact} & \textbf{Giải Pháp} \\
+\midrule
+DynamoDB Single-Table Design & Cao & Nghiên cứu best practices, vẽ access patterns, tham khảo AWS samples \\
+\midrule
+Lambda Cold Start & Trung bình & Sử dụng Lambda layers, tối ưu dependencies, consider Provisioned Concurrency \\
+\midrule
+AI Cost Management & Cao & Chọn models phù hợp, implement caching, limit tokens, monitor usage \\
+\midrule
+WebSocket Connection Management & Trung bình & Lưu connectionId vào DynamoDB, implement reconnection logic \\
+\midrule
+Testing Serverless Apps & Trung bình & Kết hợp SAM local, integration tests trên AWS, E2E tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kỹ năng phát triển}
+
+Qua kỳ thực tập, em đã phát triển các kỹ năng sau:
+
+\begin{table}[H]
+\centering
+\caption{Kỹ Năng Phát Triển}
+\label{table:skills-developed}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Kỹ Năng} & \textbf{Mô Tả} & \textbf{Level} \\
+\midrule
+AWS Services & Lambda, DynamoDB, API Gateway, Cognito, Bedrock & Intermediate \\
+Serverless Architecture & Thiết kế và triển khai serverless apps & Intermediate \\
+Clean Architecture & Áp dụng Clean Architecture principles & Intermediate \\
+Python & Backend development với Python 3.12 & Intermediate \\
+TypeScript & Frontend development với Next.js & Intermediate \\
+AI Integration & Tích hợp Bedrock, Transcribe, Polly & Beginner \\
+DevOps & CI/CD, IaC, monitoring & Beginner \\
+Testing & Unit, integration, E2E testing & Intermediate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Đề xuất cải tiến}
+
+Nếu có thêm thời gian, em muốn cải tiến các điểm sau:
+
+\begin{itemize}
+    \item \textbf{Multi-language support:} Hỗ trợ nhiều ngôn ngữ học (không chỉ tiếng Anh)
+    \item \textbf{Advanced analytics:} Dashboard chi tiết hơn về progress, strengths/weaknesses
+    \item \textbf{Social features:} Cho phép users kết nối và practice với nhau
+    \item \textbf{Mobile app:} Native mobile app cho iOS và Android
+    \item \textbf{Offline mode:} Cho phép học offline, sync khi có internet
+    \item \textbf{Gamification:} Thêm badges, leaderboards, challenges
+\end{itemize}
+
+\section*{Kết luận chương}
+\addcontentsline{toc}{section}{Kết luận chương}
+
+Chương 3 đã trình bày chi tiết quá trình thực hiện dự án Lexi qua 6 giai đoạn chính: khảo sát và chuẩn bị, thiết kế kiến trúc, phát triển backend, phát triển frontend, tích hợp AI, và kiểm thử triển khai. Mỗi giai đoạn đều có mục tiêu rõ ràng, phương pháp thực hiện cụ thể, kết quả đạt được và bài học kinh nghiệm.
+
+Kết quả cuối cùng là một MVP hoàn chỉnh với đầy đủ chức năng: xác thực người dùng, onboarding, flashcard system với SRS algorithm, speaking practice với AI, AI tutor, và admin dashboard. Hệ thống được triển khai hoàn toàn trên AWS Serverless architecture, đảm bảo khả năng mở rộng, hiệu suất cao và chi phí tối ưu.
+
+Qua quá trình thực hiện, em đã học được rất nhiều về AWS services, serverless architecture, Clean Architecture, AI integration, và các best practices trong software development. Những kiến thức và kinh nghiệm này sẽ là nền tảng quan trọng cho sự nghiệp của em trong lĩnh vực điện toán đám mây và phát triển phần mềm.
+
+Dự án Lexi không chỉ là một sản phẩm kỹ thuật mà còn là minh chứng cho khả năng áp dụng kiến thức lý thuyết vào thực tế, làm việc nhóm hiệu quả, và giải quyết các vấn đề phức tạp một cách có hệ thống. Em tự hào về những gì nhóm đã đạt được và mong muốn tiếp tục phát triển dự án này trong tương lai.

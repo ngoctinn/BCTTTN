@@ -1,0 +1,234 @@
+\section{Yêu cầu chức năng}
+
+\subsection{Quản lý người dùng và xác thực}
+
+\subsubsection{Đăng ký tài khoản}
+
+Người dùng tạo tài khoản mới để sử dụng ứng dụng thông qua luồng xử lý sau:
+
+\begin{enumerate}
+    \item Người dùng nhập email, mật khẩu, họ tên
+    \item Hệ thống kiểm tra tính hợp lệ của thông tin đầu vào
+    \item Amazon Cognito tạo tài khoản người dùng và gửi email xác thực
+    \item Người dùng xác nhận email thông qua liên kết xác thực
+    \item Lambda trigger tạo hồ sơ người dùng trong DynamoDB
+\end{enumerate}
+
+\noindent Các quy tắc kiểm tra dữ liệu bao gồm:
+
+\begin{itemize}
+    \item Email phải có định dạng hợp lệ và chưa tồn tại trong hệ thống
+    \item Mật khẩu đảm bảo độ mạnh với yêu cầu về độ dài và ký tự đa dạng
+    \item Họ tên không để trống và có độ dài hợp lý
+\end{itemize}
+
+\subsubsection{Đăng nhập}
+
+Người dùng đăng nhập vào hệ thống bằng email và mật khẩu. Luồng xử lý:
+
+\begin{enumerate}
+    \item Người dùng nhập email và mật khẩu
+    \item Giao diện phía người dùng gọi Cognito authentication API
+    \item Amazon Cognito xác thực thông tin
+    \item Trả về JWT tokens, bao gồm ID token, access token và refresh token
+    \item Giao diện lưu token vào bộ nhớ cục bộ của trình duyệt theo cấu hình triển khai
+\end{enumerate}
+
+\subsubsection{Onboarding}
+
+Người dùng mới hoàn thành quá trình onboarding để cá nhân hóa trải nghiệm học tập. Thông tin thu thập bao gồm:
+
+\begin{itemize}
+    \item Tên hiển thị
+    \item Trình độ tiếng Anh hiện tại: Beginner, Intermediate, Advanced
+    \item Mục tiêu học tập: Daily conversation, Business English, Test preparation, Travel
+    \item Ngôn ngữ gốc: Vietnamese, Chinese, Japanese, Korean, Thai
+\end{itemize}
+
+\subsection{Quản lý Flashcard}
+
+\subsubsection{Tạo flashcard}
+
+Người dùng tạo flashcard mới để học từ vựng với các thông tin sau.
+
+\noindent Dữ liệu đầu vào:
+
+\begin{itemize}
+    \item Front: từ vựng hoặc câu hỏi (bắt buộc)
+    \item Back: nghĩa hoặc câu trả lời (bắt buộc)
+    \item Deck ID: thuộc bộ thẻ nào (tùy chọn)
+    \item Tags: các nhãn phân loại (tùy chọn)
+\end{itemize}
+
+\noindent Xử lý:
+
+\begin{enumerate}
+    \item Kiểm tra tính hợp lệ của dữ liệu đầu vào
+    \item Tạo ID duy nhất cho flashcard
+    \item Khởi tạo các tham số cho thuật toán spaced repetition
+    \item Lưu thông tin vào cơ sở dữ liệu
+    \item Trả về thông tin flashcard đã tạo
+\end{enumerate}
+
+\subsubsection{Ôn tập flashcard}
+
+Người dùng ôn tập các flashcard đến hạn theo thuật toán spaced repetition. Luồng xử lý:
+
+\begin{enumerate}
+    \item Hệ thống truy vấn các flashcard có ngày ôn tập tiếp theo nhỏ hơn hoặc bằng ngày hiện tại
+    \item Hiển thị flashcard theo thứ tự ưu tiên
+    \item Người dùng xem mặt trước của thẻ, suy nghĩ câu trả lời, sau đó lật thẻ để xem mặt sau
+    \item Người dùng đánh giá độ khó: Again, Hard, Good, Easy
+    \item Hệ thống tính toán ngày ôn tập tiếp theo và hệ số dễ mới theo thuật toán SM-2
+    \item Cập nhật flashcard trong cơ sở dữ liệu
+\end{enumerate}
+
+\noindent Thuật toán SM-2 được áp dụng với các mức độ đánh giá:
+
+\begin{itemize}
+    \item Again: ôn lại sớm, giảm độ dễ
+    \item Hard: tăng khoảng thời gian ôn tập nhẹ
+    \item Good: tăng khoảng thời gian theo độ dễ hiện tại
+    \item Easy: tăng khoảng thời gian nhiều hơn, tăng độ dễ
+\end{itemize}
+
+\subsubsection{Quản lý bộ thẻ}
+
+\noindent Các chức năng quản lý bộ thẻ bao gồm:
+
+\begin{itemize}
+    \item Tạo bộ thẻ mới với tên và mô tả
+    \item Thêm hoặc xóa flashcard trong bộ thẻ
+    \item Xem thống kê bộ thẻ: tổng số thẻ, số thẻ đến hạn và số thẻ mới
+    \item Xuất bộ thẻ ra file JSON
+    \item Nhập bộ thẻ từ file JSON
+\end{itemize}
+
+\subsection{AI Tutor}
+
+\subsubsection{Hội thoại với AI Tutor}
+
+Người dùng hội thoại với AI để hỏi về ngữ pháp, từ vựng hoặc luyện tập hội thoại. Luồng xử lý:
+
+\begin{enumerate}
+    \item Người dùng gửi tin nhắn
+    \item Giao diện gửi yêu cầu đến API Gateway
+    \item Lambda function tiếp nhận yêu cầu
+    \item Xây dựng prompt với system instructions, user context và conversation history
+    \item Gọi Amazon Bedrock API với mô hình Claude 3 Haiku
+    \item Truyền phản hồi về giao diện thông qua Server-Sent Events
+    \item Lưu conversation history vào DynamoDB
+\end{enumerate}
+
+\noindent Cấu hình system instructions:
+
+\begin{itemize}
+    \item Vai trò: English language tutor
+    \item Phong cách: friendly, encouraging, patient
+    \item Nhiệm vụ: giải thích ngữ pháp, sửa lỗi, đưa ra ví dụ
+    \item Ngôn ngữ: trả lời bằng tiếng Anh, giải thích bằng tiếng Việt nếu cần
+\end{itemize}
+
+\subsubsection{Dịch từ vựng}
+
+Người dùng dịch từ hoặc câu từ tiếng Anh sang tiếng Việt và ngược lại.
+
+\noindent Dữ liệu đầu vào:
+
+\begin{itemize}
+    \item Văn bản: từ hoặc câu cần dịch
+    \item Source language: ngôn ngữ nguồn
+    \item Target language: ngôn ngữ đích
+\end{itemize}
+
+\noindent Kết quả đầu ra:
+
+\begin{itemize}
+    \item Bản dịch
+    \item Phiên âm nếu có
+    \item Ví dụ sử dụng
+    \item Từ đồng nghĩa, trái nghĩa nếu có
+\end{itemize}
+
+\subsection{Speaking Practice}
+
+\subsubsection{Chọn kịch bản}
+
+Người dùng chọn kịch bản speaking practice từ danh sách có sẵn. Các loại kịch bản:
+
+\begin{itemize}
+    \item Daily conversation: đặt hàng ở quán cà phê, hỏi đường, mua sắm
+    \item Business: phỏng vấn xin việc, họp nhóm, thuyết trình
+    \item Travel: check-in khách sạn, đặt vé máy bay, hỏi thông tin du lịch
+    \item Academic: thảo luận nhóm, hỏi giáo viên, thuyết trình
+\end{itemize}
+
+\noindent Thông tin kịch bản bao gồm:
+
+\begin{itemize}
+    \item Tên kịch bản
+    \item Mô tả ngắn gọn
+    \item Độ khó: Beginner, Intermediate, Advanced
+    \item Thời lượng ước tính
+    \item Nhân vật AI: tên, vai trò, tính cách
+\end{itemize}
+
+\subsubsection{Thực hành speaking}
+
+Người dùng thực hành speaking với AI trong kịch bản đã chọn. Luồng xử lý:
+
+\begin{enumerate}
+    \item Người dùng bắt đầu session, chọn kịch bản
+    \item Hệ thống tạo session ID và tải ngữ cảnh kịch bản
+    \item AI bắt đầu hội thoại bằng lời mở đầu
+    \item Người dùng nói, audio được ghi lại
+    \item Giao diện gửi dữ liệu âm thanh đến backend qua WebSocket
+    \item Lambda function gọi Amazon Transcribe để chuyển speech-to-text
+    \item Văn bản được gửi đến Bedrock để AI phản hồi
+    \item Phản hồi của AI được truyền về giao diện
+    \item Lặp lại cho đến khi kết thúc session
+\end{enumerate}
+
+\subsubsection{Đánh giá và phản hồi}
+
+Sau khi kết thúc session, hệ thống đánh giá phần thực hành của người dùng theo các tiêu chí:
+
+\begin{itemize}
+    \item Fluency: độ trôi chảy, tốc độ nói
+    \item Accuracy: độ chính xác ngữ pháp, phát âm
+    \item Vocabulary: sự đa dạng từ vựng
+    \item Coherence: tính mạch lạc, logic
+\end{itemize}
+
+\noindent Kết quả đầu ra bao gồm:
+
+\begin{itemize}
+    \item Điểm tổng thể từ 0 đến 100
+    \item Điểm từng tiêu chí
+    \item Phản hồi chi tiết: điểm mạnh, điểm cần cải thiện
+    \item Gợi ý luyện tập
+\end{itemize}
+
+\subsection{Quản trị viên}
+
+\subsubsection{Quản lý người dùng}
+
+\noindent Các chức năng quản lý người dùng:
+
+\begin{itemize}
+    \item Xem danh sách người dùng
+    \item Xem chi tiết hồ sơ và tiến độ học tập
+    \item Vô hiệu hóa hoặc kích hoạt tài khoản
+    \item Thống kê số lượng người dùng theo thời gian
+\end{itemize}
+
+\subsubsection{Quản lý kịch bản}
+
+\noindent Các chức năng quản lý kịch bản:
+
+\begin{itemize}
+    \item Tạo kịch bản speaking mới
+    \item Chỉnh sửa kịch bản hiện có
+    \item Xóa kịch bản
+    \item Cấu hình nhân vật AI: tên, vai trò, tính cách và phong cách nói
+\end{itemize}

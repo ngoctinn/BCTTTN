@@ -1,56 +1,229 @@
-\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+\chapter{KẾT QUẢ, ĐÁNH GIÁ VÀ KIẾN NGHỊ}
 
-\section{Giới thiệu về dự án Lexi}
-Dự án \textbf{Lexi} là một nền tảng học tiếng Anh giao tiếp hiện đại, được thiết kế để giải quyết vấn đề thiếu môi trường thực hành cho người học. Điểm đặc biệt của Lexi là việc tích hợp hệ thống Multi-Agent để mô phỏng các tình huống giao tiếp thực tế và đưa ra phản hồi cá nhân hóa một cách tức thì.
+\section{Sản phẩm hoàn thành}
 
-\section{Phân tích yêu cầu hệ thống}
+\subsection{Tổng quan}
 
-\subsection{Yêu cầu chức năng}
-\begin{itemize}
-    \item \textbf{Giao tiếp bằng giọng nói (Voice-to-Voice):} Người dùng có thể trò chuyện trực tiếp với AI thay vì chỉ nhập liệu bằng văn bản.
-    \item \textbf{Phản hồi thông minh:} Hệ thống không chỉ trả lời mà còn phải phân tích lỗi sai trong câu nói của người dùng và gợi ý cách diễn đạt tự nhiên hơn.
-    \item \textbf{Đa dạng ngữ cảnh:} Cung cấp nhiều kịch bản hội thoại khác nhau (Phỏng vấn xin việc, Du lịch, Công sở...).
-    \item \textbf{Quản lý tiến độ:} Theo dõi quá trình học tập và đánh giá sự tiến bộ qua từng buổi học.
-\end{itemize}
+Lexi là ứng dụng web học tiếng Anh kết hợp AI, được xây dựng theo kiến trúc Serverless trên AWS. Sản phẩm sử dụng AWS Lambda, DynamoDB, API Gateway, Cognito, Bedrock, Next.js và TypeScript.
 
-\subsection{Yêu cầu phi chức năng}
-\begin{itemize}
-    \item \textbf{Độ trễ thấp (Low Latency):} Đảm bảo phản hồi nhanh chóng để cuộc hội thoại diễn ra tự nhiên.
-    \item \textbf{Khả năng mở rộng (Scalability):} Kiến trúc serverless giúp hệ thống chịu tải tốt khi số lượng người dùng tăng cao.
-    \item \textbf{Tính bảo mật:} Quản lý quyền truy cập và dữ liệu người dùng an toàn trên nền tảng AWS.
-\end{itemize}
+\subsection{Các chức năng đã hoàn thành}
 
-\section{Thiết kế Kiến trúc hệ thống}
-Hệ thống Lexi được xây dựng trên nền tảng điện toán đám mây AWS với kiến trúc Serverless hoàn toàn, giúp tối ưu chi phí và công tác vận hành.
+\subsubsection{Xác thực và quản lý người dùng}
 
-\begin{figure}[htbp]
-    \centering
-    % \includegraphics[width=0.9\textwidth]{figures/lexi_architecture.png}
-    \caption{Kiến trúc tổng thể của hệ thống Lexi trên AWS}
-    \label{fig:lexi_arch}
-\end{figure}
-
-\subsection{Luồng xử lý dữ liệu (Workflow)}
-1. \textbf{Frontend (Next.js):} Nhận tín hiệu âm thanh từ microphone của người dùng.
-2. \textbf{Amazon Transcribe:} Chuyển đổi âm thanh thành văn bản (Speech-to-Text).
-3. \textbf{Multi-Agent Orchestrator (Amazon Bedrock):} Văn bản được gửi đến bộ điều phối Agent để xử lý logic.
-4. \textbf{Amazon Polly:} Chuyển đổi phản hồi văn bản của Agent thành âm thanh (Text-to-Speech) để phát lại cho người dùng.
-
-\section{Giao diện hệ thống (User Interface)}
-Giao diện của Lexi được thiết kế theo phong cách hiện đại (Modern Dark Mode) với trọng tâm là trải nghiệm hội thoại bằng giọng nói. Các thành phần chính bao gồm bảng điều khiển tiến độ, lịch sử hội thoại với từng Agent và khu vực tương tác giọng nói trực quan.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/lexi_ui.png}
-    \caption{Giao diện Dashboard điều khiển và tương tác giọng nói của dự án Lexi}
-    \label{fig:lexi_ui}
-\end{figure}
-
-\section{Thiết kế Multi-Agent trong Lexi}
-Trong Lexi, em thiết kế ba loại Agent chính phối hợp với nhau:
+\noindent \textbf{Trạng thái}: Hoàn thành
 
 \begin{itemize}
-    \item \textbf{Tutor Agent (Người hướng dẫn):} Tập trung vào việc sửa lỗi ngữ pháp, phát âm và cung cấp từ vựng mới dựa trên trình độ của người học.
-    \item \textbf{Role-play Agent (Người bạn đồng hành):} Đóng vai các nhân vật trong kịch bản (ví dụ: bồi bàn, nhân viên tuyển dụng) để tạo môi trường thực hành.
-    \item \textbf{Analyst Agent (Người phân tích):} Tổng hợp kết quả sau buổi hội thoại, chấm điểm và đề xuất lộ trình học tập tiếp theo.
+    \item Đăng ký với xác thực email qua Cognito
+    \item Đăng nhập với JWT tokens
+    \item Quên mật khẩu và đặt lại mật khẩu
+    \item Quản lý hồ sơ và phân quyền (user, admin)
 \end{itemize}
+
+\subsubsection{Onboarding}
+
+\noindent \textbf{Trạng thái}: Hoàn thành
+
+Thu thập thông tin cá nhân hóa: tên hiển thị, trình độ tiếng Anh, mục tiêu học tập và ngôn ngữ gốc.
+
+\subsubsection{Flashcard với Spaced Repetition}
+
+\noindent \textbf{Trạng thái}: Hoàn thành
+
+\begin{itemize}
+    \item Tạo và quản lý flashcard theo bộ thẻ
+    \item Ôn tập theo thuật toán SM-2
+    \item Đánh giá độ khó (Again, Hard, Good, Easy)
+    \item Xuất/nhập bộ thẻ dưới dạng JSON
+\end{itemize}
+
+\subsubsection{AI Tutor}
+
+\noindent \textbf{Trạng thái}: Hoàn thành
+
+\begin{itemize}
+    \item Hội thoại về ngữ pháp và từ vựng
+    \item Streaming response từ Bedrock (Claude 3 Haiku)
+    \item Cá nhân hóa theo trình độ người dùng
+    \item Dịch từ vựng Anh-Việt
+\end{itemize}
+
+\noindent \textbf{Hạn chế}: Chưa có giới hạn tin nhắn để kiểm soát chi phí.
+
+\subsubsection{Speaking Practice}
+
+\noindent \textbf{Trạng thái}: Prototype
+
+\begin{itemize}
+    \item Chọn kịch bản speaking
+    \item Ghi âm và chuyển speech-to-text
+    \item AI phản hồi theo ngữ cảnh
+\end{itemize}
+
+\noindent \textbf{Cần hoàn thiện}: Đánh giá phát âm, scoring chi tiết, tối ưu độ trễ.
+
+\subsubsection{Dashboard và Admin}
+
+\noindent \textbf{Trạng thái}: Hoàn thành cơ bản
+
+\begin{itemize}
+    \item Dashboard: Hiển thị tiến độ học tập, thống kê
+    \item Admin: Quản lý người dùng và kịch bản speaking
+\end{itemize}
+
+\subsection{Giao diện và triển khai}
+
+Giao diện được xây dựng với Next.js, Tailwind CSS và Shadcn/ui, hỗ trợ responsive trên nhiều thiết bị. Các màn hình chính đã được minh họa ở Chương 2.
+
+Hạ tầng được quản lý bằng AWS SAM. Thông tin môi trường triển khai, URL ứng dụng và tài khoản AWS: \textbf{[CẦN BỔ SUNG]}.
+
+\subsection{Tài liệu và demo}
+
+Nhóm đã chuẩn bị tài liệu kỹ thuật mô tả kiến trúc và luồng hoạt động. Kết quả demo và phản hồi từ người hướng dẫn: \textbf{[CẦN BỔ SUNG]}.
+
+\section{Vai trò và đóng góp cá nhân}
+
+\subsection{Vai trò trong nhóm}
+
+Vai trò của em: \textbf{[CẦN BỔ SUNG]}
+
+\noindent Ví dụ: Backend Developer, Frontend Developer, Full-stack Developer, AI Integration Specialist, DevOps Engineer, Team Lead.
+
+\subsection{Công việc đã thực hiện}
+
+Nhiệm vụ cụ thể: \textbf{[CẦN BỔ SUNG]}
+
+\noindent Ví dụ công việc theo vai trò:
+\begin{itemize}
+    \item \textit{Backend}: Thiết kế Lambda functions, DynamoDB schema, tích hợp Cognito
+    \item \textit{Frontend}: Xây dựng UI components, tích hợp API, state management
+    \item \textit{AI Integration}: Tích hợp Bedrock, prompt engineering, streaming response
+    \item \textit{DevOps}: Thiết lập SAM templates, CI/CD pipeline, CloudWatch monitoring
+\end{itemize}
+
+\subsection{Kết quả cá nhân}
+
+\begin{itemize}
+    \item Số Lambda functions/API endpoints/UI components: \textbf{[CẦN BỔ SUNG]}
+    \item Số tests đã viết: \textbf{[CẦN BỔ SUNG]}
+    \item Số pull requests: \textbf{[CẦN BỔ SUNG]}
+    \item Phần trăm đóng góp (GitHub insights): \textbf{[CẦN BỔ SUNG]}
+\end{itemize}
+
+\subsection{Khó khăn và cách giải quyết}
+
+Khó khăn gặp phải: \textbf{[CẦN BỔ SUNG]}
+
+\noindent Ví dụ:
+\begin{itemize}
+    \item \textit{DynamoDB schema}: Nghiên cứu documentation, tham khảo best practices, trao đổi với người hướng dẫn
+    \item \textit{Quản lý thời gian}: Học qua tutorials, trao đổi với team, điều chỉnh scope
+    \item \textit{Công nghệ mới}: Thực hành qua AWS hands-on labs, đọc documentation
+\end{itemize}
+
+\section{Đánh giá và bài học}
+
+\subsection{Đánh giá kết quả}
+
+Lexi đã hoàn thành các chức năng cốt lõi: xác thực, flashcard, AI Tutor, dashboard. Sản phẩm cho thấy khả năng kết hợp điện toán đám mây và AI trong ứng dụng học tiếng Anh.
+
+\noindent \textbf{Cần bổ sung}: Kết quả kiểm thử định lượng, phản hồi người dùng, đánh giá hiệu năng và chi phí vận hành: \textbf{[CẦN BỔ SUNG]}.
+
+\subsection{Kiến thức và kỹ năng đạt được}
+
+\subsubsection{Kiến thức kỹ thuật}
+
+\begin{itemize}
+    \item \textbf{AWS}: Serverless, Lambda, DynamoDB, API Gateway, Cognito, Bedrock, SAM
+    \item \textbf{Frontend}: Next.js, TypeScript, React, Tailwind CSS
+    \item \textbf{Backend}: Clean Architecture, API design, DynamoDB modeling
+    \item \textbf{DevOps}: Infrastructure as Code, CI/CD, CloudWatch
+\end{itemize}
+
+\subsubsection{Kỹ năng mềm}
+
+Làm việc nhóm, giao tiếp kỹ thuật, quản lý thời gian, giải quyết vấn đề, tự học.
+
+\subsection{Bài học kinh nghiệm}
+
+\subsubsection{Về công nghệ}
+
+\begin{itemize}
+    \item Lựa chọn kiến trúc dựa trên yêu cầu thực tế, không theo trend
+    \item DynamoDB cần xác định access patterns trước khi thiết kế schema
+    \item AI integration cần chú ý prompt design, độ trễ và chi phí
+\end{itemize}
+
+\subsubsection{Về phát triển phần mềm}
+
+\begin{itemize}
+    \item Clean Architecture giúp tách biệt logic nghiệp vụ và hạ tầng
+    \item TypeScript, CI/CD và testing giảm rủi ro trong phát triển
+    \item Validation, error handling và logging quan trọng cho vận hành
+\end{itemize}
+
+\subsubsection{Về làm việc nhóm}
+
+\begin{itemize}
+    \item Tự học quan trọng khi tiếp cận công nghệ mới
+    \item Code review không chỉ tìm lỗi mà còn để học hỏi
+    \item Phân chia công việc rõ ràng và giao tiếp thường xuyên
+    \item Biết cách tìm kiếm thông tin quan trọng không kém ghi nhớ
+\end{itemize}
+
+\subsection{Hạn chế}
+
+\begin{itemize}
+    \item Thiếu kết quả kiểm thử định lượng (hiệu năng, độ ổn định)
+    \item Thiếu phản hồi từ người dùng thử nghiệm
+    \item Speaking Practice chưa hoàn thiện (pronunciation assessment, scoring)
+    \item Chưa đánh giá chi phí vận hành thực tế
+\end{itemize}
+
+\section{Kết luận}
+
+Sau 8 tuần thực tập tại AWS Vietnam, em đã hoàn thành dự án Lexi và đạt được các kết quả sau:
+
+\begin{itemize}
+    \item \textbf{Sản phẩm}: Ứng dụng học tiếng Anh với AI, kiến trúc Serverless
+    \item \textbf{Kiến thức}: AWS, Serverless, AI integration, Clean Architecture
+    \item \textbf{Kỹ năng}: Phát triển full-stack, DevOps, làm việc nhóm, tự học
+    \item \textbf{Chứng nhận}: Hoàn thành First Cloud AI Journey
+\end{itemize}
+
+Chương trình thực tập tạo điều kiện để em áp dụng kiến thức vào dự án thực tế. Sự hướng dẫn của chuyên gia Nguyễn Gia Hưng, đội ngũ Solutions Architects và cộng đồng AWS Study Group đã hỗ trợ em học tập và phát triển kỹ năng.
+
+\section{Kiến nghị}
+
+\subsection{Đối với AWS Vietnam và First Cloud AI Journey}
+
+\begin{itemize}
+    \item Duy trì chương trình để sinh viên tiếp cận công nghệ đám mây và AI
+    \item Tăng cường workshop, hands-on labs và mentoring
+    \item Cung cấp tài liệu mẫu, case study và hướng dẫn triển khai
+    \item Bổ sung tiêu chí đánh giá và phản hồi sau mỗi giai đoạn
+\end{itemize}
+
+\subsection{Đối với nhà trường}
+
+\begin{itemize}
+    \item Tăng cường hợp tác với doanh nghiệp công nghệ
+    \item Cập nhật nội dung đào tạo: Cloud Computing, Serverless, AI/ML, DevOps
+    \item Khuyến khích sinh viên tham gia workshop và chứng chỉ chuyên môn
+    \item Tổ chức seminar về định hướng nghề nghiệp và kỹ năng làm việc
+\end{itemize}
+
+\subsection{Đối với sinh viên}
+
+\begin{itemize}
+    \item Chủ động tìm kiếm cơ hội thực tập và tham gia cộng đồng công nghệ
+    \item Duy trì thói quen đọc tài liệu kỹ thuật và thực hành
+    \item Rèn luyện phân tích yêu cầu, thiết kế hệ thống và trình bày giải pháp
+    \item Phát triển song song kỹ năng kỹ thuật và kỹ năng mềm
+    \item Ghi chép vai trò và kết quả cá nhân để xây dựng hồ sơ nghề nghiệp
+\end{itemize}
+
+\section{Lời cảm ơn}
+
+Em xin cảm ơn Ban Giám hiệu và các thầy cô Khoa Công nghệ thông tin - Trường Đại học Sài Gòn, đặc biệt là ThS. Nguyễn Thanh Phước, đã tạo điều kiện và hỗ trợ em trong suốt quá trình thực tập.
+
+Em cũng xin cảm ơn chuyên gia Nguyễn Gia Hưng, đội ngũ AWS Vietnam, cộng đồng AWS Study Group và các thành viên nhóm dự án đã hỗ trợ em hoàn thiện sản phẩm Lexi. Kiến thức và kỹ năng tích lũy được là cơ sở quan trọng để em tiếp tục phát triển trong lĩnh vực công nghệ thông tin.
