@@ -1,0 +1,61 @@
+\section{Các chức năng đã xây dựng}
+
+\subsection{Xác thực và quản lý người dùng}
+
+\noindent Nhóm em xây dựng hệ thống đăng ký và đăng nhập sử dụng Cognito:
+
+\begin{itemize}
+    \item Người dùng đăng ký bằng email, nhận email xác thực
+    \item Đăng nhập nhận JWT token để gọi API
+    \item Có chức năng quên mật khẩu và reset
+    \item Sau khi đăng ký, người dùng điền thông tin onboarding gồm tên, trình độ và mục tiêu học
+\end{itemize}
+
+\subsection{Flashcard với Spaced Repetition}
+
+\noindent Đây là chức năng em tham gia xây dựng nhiều nhất. Flashcard hoạt động như sau:
+
+\begin{itemize}
+    \item Người dùng tạo thẻ với mặt trước (từ vựng) và mặt sau (nghĩa)
+    \item Khi ôn tập, hệ thống hiển thị các thẻ đến hạn
+    \item Người dùng đánh giá độ khó: Again, Hard, Good, Easy
+    \item Hệ thống tính ngày ôn tập tiếp theo theo thuật toán SM-2
+\end{itemize}
+
+Thuật toán SM-2 hoạt động khá đơn giản: nếu người dùng chọn "Easy", khoảng thời gian ôn tập sẽ tăng lên nhiều hơn. Nếu chọn "Again", thẻ sẽ xuất hiện lại sớm.
+
+\subsection{AI Tutor}
+
+\noindent AI Tutor cho phép người dùng chat với AI về tiếng Anh. Cách hoạt động:
+
+\begin{itemize}
+    \item Người dùng gửi câu hỏi (ví dụ: "Phân biệt present perfect và past simple")
+    \item Frontend gửi request đến Lambda
+    \item Lambda xây dựng prompt với system instructions và conversation history
+    \item Gọi Bedrock API (Claude 3 Haiku)
+    \item Stream response về frontend để người dùng thấy ngay
+\end{itemize}
+
+Em học được cách làm streaming response, nhờ đó trải nghiệm tốt hơn vì người dùng không phải chờ quá lâu.
+
+\subsection{Speaking Practice}
+
+\noindent Speaking Practice là chức năng phức tạp nhất mà nhóm đã hoàn thiện:
+
+\begin{itemize}
+    \item Người dùng chọn kịch bản (ví dụ: "Đặt đồ ở quán cà phê")
+    \item AI bắt đầu hội thoại với lời mở đầu
+    \item Người dùng nói, audio được record và gửi lên server
+    \item Lambda gọi Transcribe để chuyển speech-to-text
+    \item Text được gửi đến Bedrock để AI phản hồi theo ngữ cảnh của kịch bản
+    \item Sau khi kết thúc session, hệ thống đánh giá và cho điểm
+\end{itemize}
+
+Em học được cách làm việc với WebSocket để xử lý real-time communication và cách tích hợp nhiều dịch vụ AWS như Transcribe và Bedrock trong một luồng xử lý.
+
+\subsection{Dashboard và Admin}
+
+\begin{itemize}
+    \item Dashboard hiển thị tiến độ học, bao gồm số thẻ đã học và số thẻ đến hạn
+    \item Admin có thể xem danh sách người dùng và quản lý kịch bản speaking
+\end{itemize}

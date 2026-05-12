@@ -1,0 +1,56 @@
+\section{Giới thiệu dự án Lexi}
+
+\subsection{Bối cảnh và ý tưởng}
+
+Trong chương trình First Cloud AI Journey, nhóm em được giao nhiệm vụ xây dựng một ứng dụng thực tế kết hợp cloud và AI. Sau khi trao đổi ý tưởng, nhóm quyết định thực hiện Lexi -- một ứng dụng học tiếng Anh có AI Tutor.
+
+Ý tưởng xuất phát từ thực tế nhiều bạn sinh viên muốn luyện speaking nhưng còn ngại nói với người thật. Nếu có AI để chat và luyện nói mà không sợ bị đánh giá, việc học sẽ dễ bắt đầu hơn. Bên cạnh đó, nhóm bổ sung flashcard để hỗ trợ học từ vựng theo phương pháp khoa học.
+
+\subsection{Công nghệ sử dụng}
+
+Nhóm em chọn kiến trúc Serverless trên AWS vì phù hợp với yêu cầu của chương trình và giúp em tiếp cận nhiều dịch vụ AWS hơn:
+
+\begin{itemize}
+    \item Lambda: chạy code backend không cần quản lý server
+    \item DynamoDB: lưu dữ liệu người dùng, flashcard, session
+    \item API Gateway: expose API cho frontend
+    \item Cognito: xác thực người dùng
+    \item Bedrock: tích hợp AI (Claude 3 Haiku)
+    \item Next.js + TypeScript: xây dựng giao diện
+\end{itemize}
+
+\subsection{Chức năng chính}
+
+Lexi có ba nhóm chức năng mà nhóm em đã hoàn thành:
+
+\begin{itemize}
+    \item \textbf{Flashcard với Spaced Repetition}: Người dùng tạo thẻ từ vựng, hệ thống tự động nhắc ôn tập theo thuật toán SM-2
+    \item \textbf{AI Tutor}: Chat với AI để hỏi ngữ pháp, từ vựng, AI trả lời bằng tiếng Anh và giải thích bằng tiếng Việt
+    \item \textbf{Speaking Practice}: Chọn kịch bản (đặt đồ ở quán cà phê, phỏng vấn xin việc...), nói với AI và nhận feedback
+\end{itemize}
+
+\subsection{Đối tượng sử dụng}
+
+Lexi hướng đến các nhóm người dùng:
+
+\begin{itemize}
+    \item Sinh viên muốn cải thiện tiếng Anh giao tiếp
+    \item Người đi làm cần luyện speaking cho công việc
+    \item Người tự học cần công cụ linh hoạt, học được mọi lúc
+\end{itemize}
+
+\subsection{Yêu cầu kỹ thuật cơ bản}
+
+\noindent Người dùng cần:
+\begin{itemize}
+    \item Trình duyệt web (Chrome, Firefox, Safari)
+    \item Kết nối internet
+    \item Microphone để thực hành speaking
+\end{itemize}
+
+\noindent Về bảo mật, hệ thống cần:
+\begin{itemize}
+    \item Xác thực người dùng qua Cognito
+    \item Mã hóa dữ liệu khi truyền (HTTPS)
+    \item Phân quyền user và admin
+\end{itemize}

@@ -1,0 +1,66 @@
+\section{Công nghệ em học được}
+
+\subsection{AWS Lambda}
+
+Lambda là dịch vụ đầu tiên em học trong chương trình. Điểm hay của Lambda là không cần quản lý server, chỉ cần viết code và upload lên.
+
+Mỗi API endpoint trong Lexi có một Lambda function riêng, ví dụ: `createFlashcard`, `reviewFlashcard`, `chatWithAI`. Lambda tự động scale khi có nhiều request.
+
+Ban đầu em hơi bối rối với cách Lambda hoạt động, như cold start và execution context, nhưng sau khi làm vài function thì đã quen hơn.
+
+\subsection{Amazon DynamoDB}
+
+DynamoDB là NoSQL database, khác hoàn toàn với MySQL mà em học ở trường. Thay vì có nhiều bảng với foreign key, em phải thiết kế single-table design -- tất cả entity được lưu trong một bảng.
+
+Điều khó nhất là phải xác định access patterns trước khi thiết kế schema. Em phải nghĩ: "Mình sẽ query dữ liệu thế nào?" rồi mới thiết kế Partition Key và Sort Key.
+
+\noindent Ví dụ: để lấy flashcard của một user, em dùng:
+
+\begin{itemize}
+    \item PK = USER\#<userId>
+    \item SK begins\_with CARD\#
+\end{itemize}
+
+\subsection{Amazon Bedrock}
+
+Bedrock là dịch vụ AI mà em thấy thú vị nhất. Chỉ cần gọi API là có thể dùng Claude 3 Haiku mà không cần train model gì cả.
+
+\noindent Em học được cách viết prompt hiệu quả:
+
+\begin{itemize}
+    \item System instructions: định nghĩa vai trò của AI
+    \item User context: trình độ, mục tiêu học của người dùng
+    \item Conversation history: để AI nhớ ngữ cảnh
+\end{itemize}
+
+Streaming response cũng là một điều mới. Thay vì đợi AI trả lời xong mới hiển thị, em stream từng chunk về frontend.
+
+\subsection{Amazon Cognito}
+
+Cognito giúp em không phải tự viết authentication. Chỉ cần cấu hình User Pool, Cognito lo hết: đăng ký, đăng nhập, quên mật khẩu và email verification.
+
+JWT token từ Cognito được dùng để xác thực mọi API request. Lambda function extract user ID từ token để biết ai đang gọi API.
+
+\subsection{Next.js và TypeScript}
+
+Frontend em dùng Next.js 14 với App Router. Next.js giúp em xây dựng React app dễ dàng hơn với file-based routing.
+
+TypeScript giúp em phát hiện lỗi sớm. Khi define type cho API response, nếu em gọi sai field, IDE sẽ báo lỗi ngay.
+
+\subsection{AWS SAM}
+
+SAM (Serverless Application Model) giúp em định nghĩa infrastructure bằng code. Thay vì thao tác trên AWS Console, em viết file `template.yaml` để define Lambda, API Gateway và DynamoDB.
+
+Khi cần deploy, chỉ cần chạy `sam deploy` là SAM tự động tạo hoặc cập nhật tất cả resource.
+
+\subsection{Những khó khăn em gặp}
+
+\begin{itemize}
+    \item \textbf{DynamoDB schema}: Ban đầu em thiết kế chưa phù hợp nên phải refactor lại. Em học được rằng cần xác định access patterns trước.
+
+    \item \textbf{Bedrock streaming}: Xử lý streaming response phức tạp hơn em nghĩ. Em phải đọc docs kỹ và thử nghiệm nhiều lần.
+
+    \item \textbf{WebSocket}: Speaking Practice dùng WebSocket, em chưa từng làm real-time communication. Em phải tham khảo AWS samples và thử nghiệm từng bước.
+
+    \item \textbf{Clean Architecture}: Áp dụng Clean Architecture trong Lambda hơi khó vì Lambda function phải nhỏ gọn. Em phải cân bằng giữa separation of concerns và performance.
+\end{itemize}

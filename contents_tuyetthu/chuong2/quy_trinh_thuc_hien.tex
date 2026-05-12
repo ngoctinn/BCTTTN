@@ -1,0 +1,106 @@
+\section{Cách nhóm làm việc}
+
+\subsection{Quy trình chung}
+
+\noindent Nhóm em làm việc theo quy trình Agile đơn giản, chia thành 5 giai đoạn trong 8 tuần:
+
+\begin{enumerate}
+    \item \textbf{Tuần 1-2}: Tìm hiểu yêu cầu, brainstorm ý tưởng, lập kế hoạch
+    \item \textbf{Tuần 2-3}: Thiết kế kiến trúc, chọn công nghệ, làm proof of concept
+    \item \textbf{Tuần 3-7}: Code các chức năng, deploy lên AWS
+    \item \textbf{Tuần 7-8}: Test, sửa bug, hoàn thiện
+    \item \textbf{Tuần 8}: Demo và bàn giao
+\end{enumerate}
+
+\subsection{Giai đoạn 1-2: Lập kế hoạch và thiết kế}
+
+Ban đầu nhóm brainstorm nhiều ý tưởng như ứng dụng học tiếng Anh, ứng dụng quản lý chi tiêu và ứng dụng đặt lịch hẹn. Cuối cùng, nhóm chọn ứng dụng học tiếng Anh vì phù hợp với AI và có nhiều chức năng để triển khai.
+
+Nhóm nghiên cứu các ứng dụng tương tự như Duolingo và Elsa Speak để học cách họ thiết kế trải nghiệm người dùng. Sau đó, nhóm xác định ba chức năng chính: Flashcard, AI Tutor và Speaking Practice.
+
+Về công nghệ, nhóm so sánh Lambda với EC2, DynamoDB với RDS. Cuối cùng, nhóm chọn Serverless vì phù hợp với yêu cầu của chương trình và dễ mở rộng.
+
+Em học được cách thiết kế DynamoDB schema. Thay vì nghĩ theo kiểu SQL, em phải tự hỏi: "Mình sẽ truy vấn dữ liệu như thế nào?" rồi mới thiết kế key.
+
+\subsection{Giai đoạn 3-7: Phát triển}
+
+\noindent Đây là giai đoạn em code nhiều nhất. Nhóm phân chia công việc như sau:
+
+\begin{itemize}
+    \item Em tham gia phát triển nhiều mảng của dự án, chủ yếu là backend, frontend và tích hợp AI
+    \item Các thành viên khác cùng phối hợp theo từng task, không phân vai trò cố định
+\end{itemize}
+
+\noindent Nhóm làm việc theo sprint 1 tuần:
+
+\begin{itemize}
+    \item Đầu tuần: Sprint planning, chia task
+    \item Hàng ngày: Daily standup 15 phút để sync tiến độ
+    \item Cuối tuần: Review code, merge vào main branch
+\end{itemize}
+
+\noindent Em học được cách dùng Git flow:
+
+\begin{itemize}
+    \item Tạo feature branch từ main
+    \item Code và commit thường xuyên
+    \item Tạo pull request khi xong
+    \item Người khác review code
+    \item Merge vào main sau khi pass review
+\end{itemize}
+
+Code review giúp em học được nhiều. Khi người khác review code của em, họ chỉ ra những chỗ có thể viết tốt hơn. Khi em review code của người khác, em học được cách họ giải quyết vấn đề.
+
+\subsection{Giai đoạn 7-8: Test và hoàn thiện}
+
+\noindent Trong tuần 7-8, nhóm tập trung test và sửa bug:
+
+\begin{itemize}
+    \item Test các chức năng chính: đăng ký, đăng nhập, flashcard, AI Tutor
+    \item Test trên nhiều trình duyệt: Chrome, Firefox, Safari
+    \item Test trên mobile để đảm bảo responsive
+    \item Sửa các bug phát hiện được
+\end{itemize}
+
+Em nhận ra rằng khâu test rất quan trọng. Nhiều bug chỉ phát hiện được khi kiểm thử thực tế, không phải ngay lúc code.
+
+\subsection{Công cụ nhóm dùng}
+
+\begin{itemize}
+    \item \textbf{GitHub}: Lưu code, quản lý version
+    \item \textbf{GitHub Projects}: Quản lý task, theo dõi tiến độ
+    \item \textbf{Slack/Discord}: Chat hàng ngày
+    \item \textbf{Google Meet}: Họp nhóm, daily standup
+    \item \textbf{CloudWatch}: Xem log khi debug
+\end{itemize}
+
+\subsection{Khó khăn và cách giải quyết}
+
+\subsubsection{Khó khăn về kỹ thuật}
+
+\begin{itemize}
+    \item \textbf{DynamoDB schema}: Ban đầu em thiết kế chưa hợp lý nên truy vấn chậm. Em phải đọc lại tài liệu, tham khảo best practices rồi refactor lại schema.
+
+    \item \textbf{Bedrock streaming}: Xử lý streaming response khá phức tạp. Em đọc AWS SDK docs, thử nghiệm với code mẫu rồi mới tích hợp vào dự án.
+
+    \item \textbf{WebSocket}: Em chưa từng làm real-time communication trước đó. Em tham khảo AWS samples, làm theo từng bước và test nhiều lần mới chạy ổn định.
+\end{itemize}
+
+\subsubsection{Khó khăn về làm việc nhóm}
+
+\begin{itemize}
+    \item \textbf{Phân chia công việc}: Ban đầu việc chia việc chưa rõ ràng, có lúc trùng lặp, có lúc bỏ sót. Nhóm dùng GitHub Projects để quản lý task chi tiết hơn.
+
+    \item \textbf{Merge conflicts}: Nhiều người code cùng lúc nên hay bị conflict. Nhóm học cách tách nhỏ pull request và merge thường xuyên hơn.
+
+    \item \textbf{Quản lý thời gian}: Một số task mất nhiều thời gian hơn dự kiến. Nhóm phải điều chỉnh scope và ưu tiên chức năng quan trọng trước.
+\end{itemize}
+
+\subsubsection{Bài học rút ra}
+
+\begin{itemize}
+    \item Tự học rất quan trọng. Với nhiều công nghệ mới, em phải tự đọc docs và thử nghiệm.
+    \item Code review giúp em học được nhiều từ người khác.
+    \item Giao tiếp thường xuyên giúp team làm việc hiệu quả hơn.
+    \item Biết cách tìm kiếm và đọc tài liệu cũng quan trọng không kém việc ghi nhớ.
+\end{itemize}

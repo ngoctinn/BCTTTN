@@ -1,0 +1,36 @@
+\section{Yêu cầu phi chức năng}
+
+Ngoài các chức năng chính, nhóm em cũng chú ý đến một số yêu cầu phi chức năng:
+
+\subsection{Hiệu năng}
+
+Nhóm em hướng đến thời gian phản hồi dưới 2 giây cho các thao tác thông thường. Với AI response, em dùng streaming để người dùng thấy kết quả ngay thay vì phải đợi lâu.
+
+Kiến trúc Serverless giúp hệ thống tự động scale khi có nhiều người dùng mà không cần cấu hình thêm nhiều.
+
+\subsection{Bảo mật}
+
+\noindent Em học được cách bảo mật cơ bản:
+
+\begin{itemize}
+    \item Dùng Cognito để xác thực, không tự viết authentication
+    \item Mọi API đều kiểm tra JWT token trước khi xử lý
+    \item Dữ liệu truyền qua HTTPS
+    \item Validate input để tránh injection attacks
+\end{itemize}
+
+\subsection{Khả năng bảo trì}
+
+\noindent Nhóm em áp dụng Clean Architecture để code dễ bảo trì hơn:
+
+\begin{itemize}
+    \item Tách biệt logic nghiệp vụ và hạ tầng
+    \item Dùng TypeScript để có type safety, giảm lỗi
+    \item Viết code có cấu trúc rõ ràng, dễ đọc
+\end{itemize}
+
+\subsection{Chi phí}
+
+Serverless giúp kiểm soát chi phí tốt vì chỉ trả tiền khi có request. Trong giai đoạn phát triển, chi phí cũng thấp vì lượng traffic còn ít.
+
+Tuy nhiên, nhóm chưa có cơ chế giới hạn số lượng tin nhắn AI để kiểm soát chi phí khi có nhiều người dùng.

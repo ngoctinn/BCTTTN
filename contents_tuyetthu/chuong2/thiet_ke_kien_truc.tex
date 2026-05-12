@@ -1,0 +1,156 @@
+\section{Kiến trúc hệ thống}
+
+\subsection{Tổng quan}
+
+\noindent Lexi được xây dựng theo kiến trúc Serverless trên AWS. Hệ thống gồm 3 phần chính:
+
+\begin{itemize}
+    \item \textbf{Frontend}: Next.js chạy trên AWS Amplify
+    \item \textbf{Backend}: Lambda functions xử lý logic
+    \item \textbf{Database}: DynamoDB lưu dữ liệu
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/lexi-architecture.jpeg}
+    \caption{Kiến trúc tổng thể của Lexi}
+    \label{fig:lexi-architecture}
+\end{figure}
+
+Luồng hoạt động: Người dùng truy cập frontend → Frontend gọi API Gateway → API Gateway trigger Lambda → Lambda xử lý và gọi DynamoDB hoặc Bedrock → Trả kết quả về frontend.
+
+\subsection{Clean Architecture}
+
+Nhóm em áp dụng Clean Architecture để code dễ bảo trì hơn. Clean Architecture chia code thành 4 lớp:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{assets/clean_arch_layers.png}
+    \caption{Bốn lớp của Clean Architecture}
+    \label{fig:clean-arch-layers}
+\end{figure}
+
+\subsubsection{Domain Layer}
+
+Chứa logic nghiệp vụ cốt lõi, không phụ thuộc vào AWS hay một database cụ thể.
+
+Ví dụ: `SRSEngine` implement thuật toán SM-2 để tính ngày ôn tập tiếp theo. Code này không biết gì về DynamoDB hay Lambda, chỉ tập trung vào logic tính toán.
+
+\subsubsection{Application Layer}
+
+\noindent Chứa các use case. Ví dụ: `ReviewFlashcardUseCase` xử lý logic khi người dùng ôn tập flashcard:
+
+\begin{enumerate}
+    \item Lấy flashcard từ database
+    \item Gọi `SRSEngine` để tính ngày ôn tập tiếp theo
+    \item Lưu flashcard đã được cập nhật vào database
+\end{enumerate}
+
+\subsubsection{Infrastructure Layer}
+
+Implement các interface từ Application layer bằng công nghệ cụ thể. Ví dụ: `DynamoFlashcardRepo` implement cách lưu flashcard vào DynamoDB.
+
+Nếu sau này muốn đổi sang MongoDB, chỉ cần viết `MongoFlashcardRepo` mà không cần sửa Domain và Application layer.
+
+\subsubsection{Interfaces Layer}
+
+Xử lý HTTP request/response. Ví dụ: `FlashcardController` nhận request từ API Gateway, gọi use case, rồi trả response.
+
+\subsection{DynamoDB Single-Table Design}
+
+Em học được cách thiết kế DynamoDB khác hoàn toàn với SQL. Thay vì có nhiều bảng, em lưu tất cả entity trong một bảng duy nhất.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/dynamodb_single_table_schema.png}
+    \caption{Single-table design trong DynamoDB}
+    \label{fig:dynamodb-single-table}
+\end{figure}
+
+\noindent Ví dụ thiết kế key:
+
+\begin{itemize}
+    \item User profile: PK = USER\#123, SK = PROFILE
+    \item Flashcard: PK = USER\#123, SK = CARD\#456
+    \item Deck: PK = USER\#123, SK = DECK\#789
+\end{itemize}
+
+Với thiết kế này, em có thể query tất cả flashcard của một user bằng một query duy nhất.
+
+\subsection{Tích hợp AI với Bedrock}
+
+\noindent AI Tutor hoạt động như sau:
+
+\begin{enumerate}
+    \item Người dùng gửi câu hỏi
+    \item Lambda xây dựng prompt:
+    \begin{itemize}
+        \item System instructions: "You are an English tutor..."
+        \item User context: trình độ, mục tiêu học
+        \item Conversation history: các tin nhắn trước đó
+        \item User message: câu hỏi hiện tại
+    \end{itemize}
+    \item Gọi Bedrock API với Claude 3 Haiku
+    \item Stream response về frontend
+    \item Lưu conversation history vào DynamoDB
+\end{enumerate}
+
+Em học được rằng prompt engineering rất quan trọng. Prompt tốt giúp AI trả lời đúng hơn.
+
+\subsection{Bảo mật}
+
+\noindent Luồng xác thực:
+
+\begin{enumerate}
+    \item Người dùng đăng nhập qua Cognito
+    \item Cognito trả về JWT token
+    \item Frontend lưu token vào localStorage
+    \item Mỗi API request gửi kèm token trong header
+    \item API Gateway verify token với Cognito
+    \item Lambda extract user ID từ token
+\end{enumerate}
+
+Lambda function luôn kiểm tra quyền sở hữu. Ví dụ: khi user A muốn xóa flashcard, Lambda sẽ kiểm tra flashcard đó có thuộc về user A hay không.
+
+\subsection{Deploy với SAM}
+
+\noindent Nhóm em dùng AWS SAM để define infrastructure bằng code. File `template.yaml` define:
+
+\begin{itemize}
+    \item Lambda functions
+    \item API Gateway endpoints
+    \item DynamoDB table
+    \item Cognito User Pool
+    \item IAM roles và permissions
+\end{itemize}
+
+Khi cần deploy, chỉ cần chạy:
+
+\begin{verbatim}
+sam build
+sam deploy
+\end{verbatim}
+
+SAM tự động tạo hoặc cập nhật tất cả resource trên AWS.
+
+\subsection{Monitoring với CloudWatch}
+
+\noindent Nhóm em dùng CloudWatch để monitor hệ thống:
+
+\begin{itemize}
+    \item \textbf{Logs}: Mỗi Lambda function ghi log vào CloudWatch. Khi có bug, em vào CloudWatch xem log để debug.
+
+    \item \textbf{Metrics}: CloudWatch tự động thu thập metrics như số lượng request, thời gian xử lý và số lỗi.
+
+    \item \textbf{Alarms}: Nhóm thiết lập alarm để nhận thông báo khi có lỗi hoặc hiệu năng chậm (nếu có).
+\end{itemize}
+
+\subsection{Những khó khăn em gặp}
+
+\begin{itemize}
+    \item \textbf{Clean Architecture trong Lambda}: Lambda function phải nhỏ gọn để cold start nhanh, nhưng Clean Architecture lại có nhiều lớp. Em phải cân bằng giữa separation of concerns và performance.
+
+    \item \textbf{DynamoDB access patterns}: Ban đầu em không xác định rõ access patterns, dẫn đến thiết kế schema sai. Em phải refactor lại.
+
+    \item \textbf{Streaming response}: Xử lý streaming từ Bedrock phức tạp hơn em nghĩ. Em phải đọc docs kỹ và thử nghiệm nhiều lần.
+\end{itemize}
